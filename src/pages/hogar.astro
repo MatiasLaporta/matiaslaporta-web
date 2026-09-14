@@ -1,0 +1,720 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="Planificador de Hogar | Matías Laporta"
+  description="Herramienta personal para dibujar habitaciones a escala y probar si los muebles caben antes de arrendar."
+  canonical="https://matiaslaporta.com/hogar"
+  noindex={true}
+>
+  <main class="min-h-screen bg-background text-primary">
+    <div class="container-tight py-10 md:py-14">
+      <a href="/" class="text-xs font-semibold text-primary/60 transition-colors hover:text-secondary">&larr; Volver a matiaslaporta.com</a>
+
+      <header class="mt-4 max-w-2xl">
+        <h1 class="text-2xl font-bold tracking-tight text-primary md:text-3xl">Planificador de Hogar</h1>
+        <p class="mt-2 text-sm leading-relaxed text-primary/70 md:text-base">
+          Dibuja las habitaciones de un depa a escala real y prueba dónde entran tus muebles antes de arrendar.
+          Todo se guarda solo en este navegador.
+        </p>
+      </header>
+
+      <div class="mt-8 grid gap-6 lg:grid-cols-[360px_1fr] lg:items-start">
+        <!-- Panel lateral -->
+        <aside class="flex flex-col gap-6">
+          <!-- Formulario de habitación -->
+          <section class="rounded-2xl border border-primary/10 bg-white/40 p-4">
+            <h2 id="room-form-title" class="text-sm font-bold uppercase tracking-wide text-primary">Nueva habitación</h2>
+            <form id="room-form" class="mt-3 flex flex-col gap-3">
+              <label class="block text-xs font-semibold text-primary/70">
+                Nombre
+                <input id="room-name" type="text" placeholder="Dormitorio principal" maxlength="40"
+                  class="mt-1 w-full rounded-lg border border-primary/20 bg-background px-3 py-2 text-sm text-primary focus:border-secondary focus:outline-none" />
+              </label>
+              <div class="grid grid-cols-2 gap-3">
+                <label class="block text-xs font-semibold text-primary/70">
+                  Ancho (cm)
+                  <input id="room-w" type="number" min="1" step="1" required placeholder="400"
+                    class="mt-1 w-full rounded-lg border border-primary/20 bg-background px-3 py-2 text-sm text-primary focus:border-secondary focus:outline-none" />
+                </label>
+                <label class="block text-xs font-semibold text-primary/70">
+                  Largo (cm)
+                  <input id="room-h" type="number" min="1" step="1" required placeholder="350"
+                    class="mt-1 w-full rounded-lg border border-primary/20 bg-background px-3 py-2 text-sm text-primary focus:border-secondary focus:outline-none" />
+                </label>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="room-submit" type="submit" class="btn-primary !px-4 !py-2 text-xs">Agregar habitación</button>
+                <button id="room-delete" type="button" class="hidden text-xs font-semibold text-red-600 hover:underline">Eliminar</button>
+                <button id="room-cancel" type="button" class="hidden text-xs font-semibold text-primary/60 hover:text-primary">Cancelar</button>
+              </div>
+            </form>
+
+            <div id="room-list" class="mt-4 flex flex-col gap-2"></div>
+          </section>
+
+          <!-- Formulario de mueble -->
+          <section class="rounded-2xl border border-primary/10 bg-white/40 p-4">
+            <h2 id="mueble-form-title" class="text-sm font-bold uppercase tracking-wide text-primary">Nuevo mueble</h2>
+            <form id="mueble-form" class="mt-3 flex flex-col gap-3">
+              <label class="block text-xs font-semibold text-primary/70">
+                Nombre
+                <input id="mueble-name" type="text" placeholder="Cama 2 plazas" maxlength="40"
+                  class="mt-1 w-full rounded-lg border border-primary/20 bg-background px-3 py-2 text-sm text-primary focus:border-secondary focus:outline-none" />
+              </label>
+              <div class="grid grid-cols-2 gap-3">
+                <label class="block text-xs font-semibold text-primary/70">
+                  Ancho (cm)
+                  <input id="mueble-w" type="number" min="1" step="1" required placeholder="140"
+                    class="mt-1 w-full rounded-lg border border-primary/20 bg-background px-3 py-2 text-sm text-primary focus:border-secondary focus:outline-none" />
+                </label>
+                <label class="block text-xs font-semibold text-primary/70">
+                  Fondo (cm)
+                  <input id="mueble-h" type="number" min="1" step="1" required placeholder="190"
+                    class="mt-1 w-full rounded-lg border border-primary/20 bg-background px-3 py-2 text-sm text-primary focus:border-secondary focus:outline-none" />
+                </label>
+              </div>
+
+              <div>
+                <span class="block text-xs font-semibold text-primary/70">Color</span>
+                <div id="mueble-colors" class="mt-1 flex flex-wrap gap-2"></div>
+              </div>
+
+              <label class="block text-xs font-semibold text-primary/70">
+                Rotación (grados)
+                <div class="mt-1 flex items-center gap-2">
+                  <input id="mueble-rot" type="number" min="0" max="359" step="1" value="0"
+                    class="w-full rounded-lg border border-primary/20 bg-background px-3 py-2 text-sm text-primary focus:border-secondary focus:outline-none" />
+                  <button id="mueble-rotate-90" type="button" class="flex-shrink-0 rounded-lg border border-primary/20 px-3 py-2 text-xs font-semibold text-primary hover:border-secondary hover:text-secondary">
+                    +90&deg;
+                  </button>
+                </div>
+              </label>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="mueble-submit" type="submit" class="btn-primary !px-4 !py-2 text-xs">Agregar mueble</button>
+                <button id="mueble-delete" type="button" class="hidden text-xs font-semibold text-red-600 hover:underline">Eliminar</button>
+                <button id="mueble-cancel" type="button" class="hidden text-xs font-semibold text-primary/60 hover:text-primary">Cancelar</button>
+              </div>
+            </form>
+
+            <div id="furniture-list" class="mt-4 flex flex-col gap-2"></div>
+          </section>
+
+          <!-- Acciones -->
+          <section class="rounded-2xl border border-primary/10 bg-white/40 p-4">
+            <h2 class="text-sm font-bold uppercase tracking-wide text-primary">Guardar / cargar plan</h2>
+            <p class="mt-1 text-xs text-primary/60">Se guarda automáticamente en este navegador. Exporta un archivo si quieres respaldarlo o abrirlo en otro dispositivo.</p>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <button id="export-btn" type="button" class="btn-ghost !px-4 !py-2 text-xs">Exportar plan (.json)</button>
+              <button id="import-btn" type="button" class="btn-ghost !px-4 !py-2 text-xs">Importar plan</button>
+              <button id="reset-btn" type="button" class="text-xs font-semibold text-red-600 hover:underline">Vaciar todo</button>
+              <input id="import-input" type="file" accept="application/json" class="hidden" />
+            </div>
+          </section>
+        </aside>
+
+        <!-- Canvas -->
+        <section>
+          <p id="summary-line" class="text-xs font-semibold text-primary/60">0 habitación(es) · 0 mueble(s)</p>
+          <p class="mt-1 text-xs text-primary/50">
+            Arrastra para mover · usa el punto celeste para rotar un mueble · haz clic en una habitación o mueble para editar sus medidas exactas. Cuadrícula de referencia: cada celda ≈ 50 cm.
+          </p>
+
+          <div id="world-wrapper" class="relative mt-3 max-h-[75vh] w-full overflow-auto rounded-2xl border border-primary/15 bg-background">
+            <div id="world" class="relative">
+              <p id="empty-state" class="pointer-events-none absolute left-4 top-4 max-w-xs text-sm text-primary/50">
+                Agrega tu primera habitación desde el panel de la izquierda para comenzar.
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</Layout>
+
+<script>
+  const STORAGE_KEY = 'ml-hogar-planner-v1';
+  const PX_PER_CM = 1.5;
+  const COLORS = ['#f3cd74', '#5dcad1', '#2f5972', '#e07a5f', '#81b29a', '#9b8bb4', '#e8a0bf', '#a3a3a3'];
+  // Astro's scoped <style> only reaches elements from the static template, not ones
+  // created at runtime via document.createElement — so selection highlight is inline.
+  const SELECTED_SHADOW = '0 0 0 3px rgba(93, 202, 209, 0.9), 0 0 16px rgba(93, 202, 209, 0.5)';
+
+  /** @type {{ rooms: any[], furniture: any[] }} */
+  let state = loadState();
+  let selectedFurnitureId = null;
+  let editingRoomId = null;
+  let selectedColor = COLORS[0];
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { rooms: [], furniture: [] };
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed.rooms) || !Array.isArray(parsed.furniture)) throw new Error('bad shape');
+      return parsed;
+    } catch {
+      return { rooms: [], furniture: [] };
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      /* localStorage no disponible: seguimos funcionando solo en memoria */
+    }
+  }
+
+  function makeId(prefix) {
+    return `${prefix}-${Math.random().toString(36).slice(2, 9)}`;
+  }
+
+  function clampPositive(val) {
+    const n = Math.round(Number(val));
+    return Number.isFinite(n) && n > 0 ? n : null;
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  }
+
+  function roomContaining(item) {
+    const cx = item.x + item.w / 2;
+    const cy = item.y + item.h / 2;
+    return state.rooms.find((r) => cx >= r.x && cx <= r.x + r.w && cy >= r.y && cy <= r.y + r.h) || null;
+  }
+
+  function furnitureAreaInRoom(room) {
+    return state.furniture
+      .filter((f) => roomContaining(f)?.id === room.id)
+      .reduce((sum, f) => sum + (f.w * f.h) / 10000, 0);
+  }
+
+  function nextFurnitureSpot() {
+    let maxX = 0;
+    state.rooms.forEach((r) => { maxX = Math.max(maxX, r.x + r.w); });
+    const stagingX = maxX > 0 ? maxX + 40 : 20;
+    const countInColumn = state.furniture.filter((f) => f.x >= stagingX - 5).length;
+    return { x: stagingX, y: 20 + countInColumn * 60 };
+  }
+
+  function updateWorldSize() {
+    const world = document.getElementById('world');
+    let maxX = 400;
+    let maxY = 300;
+    state.rooms.forEach((r) => { maxX = Math.max(maxX, r.x + r.w); maxY = Math.max(maxY, r.y + r.h); });
+    state.furniture.forEach((f) => { maxX = Math.max(maxX, f.x + f.w); maxY = Math.max(maxY, f.y + f.h); });
+    world.style.width = `${(maxX + 100) * PX_PER_CM}px`;
+    world.style.height = `${(maxY + 100) * PX_PER_CM}px`;
+  }
+
+  // ---- Arrastre / rotación ----
+
+  function attachRoomDrag(el, room) {
+    el.style.touchAction = 'none';
+    let dragging = false;
+    let moved = false;
+    let startX = 0, startY = 0, startLeft = 0, startTop = 0;
+
+    el.addEventListener('pointerdown', (e) => {
+      if (room.locked) return;
+      e.preventDefault();
+      dragging = true;
+      moved = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      startLeft = room.x;
+      startTop = room.y;
+      el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = (e.clientX - startX) / PX_PER_CM;
+      const dy = (e.clientY - startY) / PX_PER_CM;
+      if (Math.abs(dx) > 2 || Math.abs(dy) > 2) moved = true;
+      room.x = Math.max(0, Math.round(startLeft + dx));
+      room.y = Math.max(0, Math.round(startTop + dy));
+      el.style.left = `${room.x * PX_PER_CM}px`;
+      el.style.top = `${room.y * PX_PER_CM}px`;
+    });
+    el.addEventListener('pointerup', (e) => {
+      if (!dragging) return;
+      dragging = false;
+      el.releasePointerCapture(e.pointerId);
+      if (moved) {
+        saveState();
+        updateWorldSize();
+        renderLists();
+      } else {
+        openRoomEditor(room.id);
+      }
+    });
+    el.addEventListener('click', () => {
+      if (room.locked) {
+        toggleRoomLock(room.id);
+        openRoomEditor(room.id);
+      }
+    });
+  }
+
+  function attachFurnitureDrag(el, item) {
+    el.style.touchAction = 'none';
+    let dragging = false;
+    let moved = false;
+    let startX = 0, startY = 0, startLeft = 0, startTop = 0;
+
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dragging = true;
+      moved = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      startLeft = item.x;
+      startTop = item.y;
+      el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = (e.clientX - startX) / PX_PER_CM;
+      const dy = (e.clientY - startY) / PX_PER_CM;
+      if (Math.abs(dx) > 2 || Math.abs(dy) > 2) moved = true;
+      item.x = Math.max(0, Math.round(startLeft + dx));
+      item.y = Math.max(0, Math.round(startTop + dy));
+      el.style.left = `${item.x * PX_PER_CM}px`;
+      el.style.top = `${item.y * PX_PER_CM}px`;
+    });
+    el.addEventListener('pointerup', (e) => {
+      if (!dragging) return;
+      dragging = false;
+      el.releasePointerCapture(e.pointerId);
+      if (moved) {
+        saveState();
+        updateWorldSize();
+        renderLists();
+      } else {
+        openFurnitureEditor(item.id);
+      }
+    });
+  }
+
+  function attachRotateHandle(handleEl, boxEl, item) {
+    handleEl.style.touchAction = 'none';
+    let dragging = false;
+
+    handleEl.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dragging = true;
+      handleEl.setPointerCapture(e.pointerId);
+    });
+    handleEl.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const rect = boxEl.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      let angle = (Math.atan2(e.clientY - cy, e.clientX - cx) * 180) / Math.PI + 90;
+      angle = Math.round(((angle % 360) + 360) % 360);
+      item.rot = angle;
+      boxEl.style.transform = `rotate(${angle}deg)`;
+      if (selectedFurnitureId === item.id) {
+        const input = document.getElementById('mueble-rot');
+        if (input) input.value = String(angle);
+      }
+    });
+    handleEl.addEventListener('pointerup', (e) => {
+      if (!dragging) return;
+      dragging = false;
+      handleEl.releasePointerCapture(e.pointerId);
+      saveState();
+    });
+  }
+
+  // ---- Render ----
+
+  function renderWorld() {
+    const world = document.getElementById('world');
+    world.querySelectorAll('.room-box, .mueble-box').forEach((n) => n.remove());
+    document.getElementById('empty-state').classList.toggle('hidden', state.rooms.length > 0);
+
+    state.rooms.forEach((room) => {
+      const el = document.createElement('div');
+      el.className = `room-box absolute rounded-md ${room.locked ? 'border-2 border-primary bg-primary/5' : 'cursor-move border-2 border-dashed border-primary/60 bg-primary/5'}`;
+      el.style.left = `${room.x * PX_PER_CM}px`;
+      el.style.top = `${room.y * PX_PER_CM}px`;
+      el.style.width = `${room.w * PX_PER_CM}px`;
+      el.style.height = `${room.h * PX_PER_CM}px`;
+      el.dataset.id = room.id;
+      el.innerHTML = `<span class="pointer-events-none absolute left-1.5 top-1.5 rounded bg-background/90 px-1.5 py-0.5 text-[11px] font-semibold text-primary shadow-sm">${escapeHtml(room.name)} · ${room.w}×${room.h} cm${room.locked ? '' : ' · editando'}</span>`;
+      world.appendChild(el);
+      attachRoomDrag(el, room);
+    });
+
+    state.furniture.forEach((item) => {
+      const el = document.createElement('div');
+      const selected = selectedFurnitureId === item.id;
+      el.className = 'mueble-box absolute flex cursor-move select-none items-center justify-center rounded-md px-1 text-center text-[10px] font-semibold leading-tight text-primary';
+      el.style.left = `${item.x * PX_PER_CM}px`;
+      el.style.top = `${item.y * PX_PER_CM}px`;
+      el.style.width = `${item.w * PX_PER_CM}px`;
+      el.style.height = `${item.h * PX_PER_CM}px`;
+      el.style.transform = `rotate(${item.rot || 0}deg)`;
+      el.style.backgroundColor = `${item.color}33`;
+      el.style.borderColor = item.color;
+      el.style.borderWidth = '2px';
+      el.style.borderStyle = 'solid';
+      el.style.zIndex = selected ? '30' : '20';
+      el.style.boxShadow = selected ? SELECTED_SHADOW : 'none';
+      el.dataset.id = item.id;
+      el.innerHTML = `<span class="pointer-events-none">${escapeHtml(item.name)}<br>${item.w}×${item.h}</span><div class="rotate-handle absolute -top-6 left-1/2 h-3.5 w-3.5 -translate-x-1/2 cursor-grab rounded-full border border-primary/40 bg-accent"></div>`;
+      world.appendChild(el);
+      attachFurnitureDrag(el, item);
+      attachRotateHandle(el.querySelector('.rotate-handle'), el, item);
+    });
+  }
+
+  function renderLists() {
+    const roomList = document.getElementById('room-list');
+    const furnitureList = document.getElementById('furniture-list');
+
+    roomList.innerHTML = state.rooms.length ? '' : '<p class="text-sm text-primary/60">Aún no agregas habitaciones.</p>';
+    state.rooms.forEach((room) => {
+      const areaM2 = (room.w * room.h) / 10000;
+      const occupiedM2 = furnitureAreaInRoom(room);
+      const freeM2 = areaM2 - occupiedM2;
+      const pct = areaM2 > 0 ? Math.round((occupiedM2 / areaM2) * 100) : 0;
+      const row = document.createElement('div');
+      row.className = 'rounded-lg border border-primary/10 bg-background p-3 text-sm';
+      row.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <p class="font-semibold text-primary">${escapeHtml(room.name)}</p>
+            <p class="text-xs text-primary/60">${room.w} × ${room.h} cm · ${areaM2.toFixed(2)} m²</p>
+          </div>
+          <span class="rounded-full px-2 py-0.5 text-[11px] font-semibold ${room.locked ? 'bg-primary/10 text-primary' : 'bg-secondary/20 text-primary'}">${room.locked ? 'Fija' : 'Editando'}</span>
+        </div>
+        <div class="mt-2 flex items-center justify-between text-xs text-primary/70">
+          <span>Ocupado: ${occupiedM2.toFixed(2)} m² (${pct}%)</span>
+          <span class="${freeM2 < 0 ? 'font-semibold text-red-600' : ''}">${freeM2 < 0 ? 'No caben tus cosas' : `Libre: ${freeM2.toFixed(2)} m²`}</span>
+        </div>
+        <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-primary/10">
+          <div class="h-full rounded-full ${pct > 100 ? 'bg-red-500' : 'bg-accent'}" style="width:${Math.min(pct, 100)}%"></div>
+        </div>
+        <div class="mt-3 flex flex-wrap gap-2">
+          <button type="button" data-action="lock" data-id="${room.id}" class="rounded-full border border-primary/20 px-3 py-1.5 text-xs font-semibold text-primary hover:border-secondary hover:text-secondary">${room.locked ? 'Desbloquear' : 'Fijar habitación'}</button>
+          <button type="button" data-action="edit" data-id="${room.id}" class="rounded-full border border-primary/20 px-3 py-1.5 text-xs font-semibold text-primary hover:border-secondary hover:text-secondary">Editar medidas</button>
+          <button type="button" data-action="delete" data-id="${room.id}" class="px-1 text-xs font-semibold text-red-600 hover:underline">Eliminar</button>
+        </div>
+      `;
+      roomList.appendChild(row);
+    });
+
+    furnitureList.innerHTML = state.furniture.length ? '' : '<p class="text-sm text-primary/60">Aún no agregas muebles.</p>';
+    state.furniture.forEach((item) => {
+      const room = roomContaining(item);
+      const row = document.createElement('div');
+      row.className = `flex items-center justify-between gap-2 rounded-lg border p-2.5 text-sm ${selectedFurnitureId === item.id ? 'border-accent ring-2 ring-accent/50' : 'border-primary/10'} bg-background`;
+      row.innerHTML = `
+        <div class="flex min-w-0 items-center gap-2">
+          <span class="h-4 w-4 flex-shrink-0 rounded" style="background:${item.color}"></span>
+          <div class="min-w-0">
+            <p class="truncate font-semibold text-primary">${escapeHtml(item.name)}</p>
+            <p class="truncate text-xs text-primary/60">${item.w} × ${item.h} cm${room ? ` · en ${escapeHtml(room.name)}` : ' · sin ubicar'}</p>
+          </div>
+        </div>
+        <div class="flex flex-shrink-0 gap-1">
+          <button type="button" data-action="select" data-id="${item.id}" class="rounded-full border border-primary/20 px-2.5 py-1 text-xs font-semibold text-primary hover:border-secondary hover:text-secondary">Editar</button>
+          <button type="button" data-action="duplicate" data-id="${item.id}" class="rounded-full border border-primary/20 px-2.5 py-1 text-xs font-semibold text-primary hover:border-secondary hover:text-secondary">Duplicar</button>
+          <button type="button" data-action="delete" data-id="${item.id}" class="px-1 text-xs font-semibold text-red-600 hover:underline">Eliminar</button>
+        </div>
+      `;
+      furnitureList.appendChild(row);
+    });
+
+    const totalRoomsArea = state.rooms.reduce((s, r) => s + (r.w * r.h) / 10000, 0);
+    const totalFurnitureArea = state.furniture.reduce((s, f) => s + (f.w * f.h) / 10000, 0);
+    const unassigned = state.furniture.filter((f) => !roomContaining(f)).length;
+    document.getElementById('summary-line').textContent =
+      `${state.rooms.length} habitación(es) · ${totalRoomsArea.toFixed(2)} m² totales · ${state.furniture.length} mueble(s) (${totalFurnitureArea.toFixed(2)} m² en total${unassigned ? `, ${unassigned} sin ubicar` : ''})`;
+  }
+
+  // ---- Edición: habitaciones ----
+
+  function toggleRoomLock(id) {
+    const room = state.rooms.find((r) => r.id === id);
+    if (!room) return;
+    room.locked = !room.locked;
+    if (room.locked && editingRoomId === id) resetRoomForm();
+    saveState();
+    renderWorld();
+    renderLists();
+  }
+
+  function openRoomEditor(id) {
+    const room = state.rooms.find((r) => r.id === id);
+    if (!room) return;
+    editingRoomId = id;
+    document.getElementById('room-name').value = room.name;
+    document.getElementById('room-w').value = String(room.w);
+    document.getElementById('room-h').value = String(room.h);
+    document.getElementById('room-submit').textContent = 'Actualizar medidas';
+    document.getElementById('room-delete').classList.remove('hidden');
+    document.getElementById('room-cancel').classList.remove('hidden');
+    document.getElementById('room-form-title').textContent = 'Editar habitación';
+  }
+
+  function resetRoomForm() {
+    editingRoomId = null;
+    document.getElementById('room-form').reset();
+    document.getElementById('room-submit').textContent = 'Agregar habitación';
+    document.getElementById('room-delete').classList.add('hidden');
+    document.getElementById('room-cancel').classList.add('hidden');
+    document.getElementById('room-form-title').textContent = 'Nueva habitación';
+  }
+
+  function deleteRoom(id) {
+    state.rooms = state.rooms.filter((r) => r.id !== id);
+    if (editingRoomId === id) resetRoomForm();
+    saveState();
+    renderWorld();
+    renderLists();
+    updateWorldSize();
+  }
+
+  // ---- Edición: muebles ----
+
+  function setSelectedColorSwatch(c) {
+    selectedColor = c;
+    document.querySelectorAll('#mueble-colors button').forEach((b) => {
+      b.style.borderColor = b.dataset.color === c ? '#1a2b56' : 'transparent';
+    });
+  }
+
+  function buildColorSwatches() {
+    const wrap = document.getElementById('mueble-colors');
+    wrap.innerHTML = '';
+    COLORS.forEach((c) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'h-7 w-7 rounded-full border-2 transition-transform hover:scale-110';
+      btn.style.background = c;
+      btn.style.borderColor = c === selectedColor ? '#1a2b56' : 'transparent';
+      btn.dataset.color = c;
+      btn.setAttribute('aria-label', `Color ${c}`);
+      btn.addEventListener('click', () => setSelectedColorSwatch(c));
+      wrap.appendChild(btn);
+    });
+  }
+
+  function openFurnitureEditor(id) {
+    const item = state.furniture.find((f) => f.id === id);
+    if (!item) return;
+    selectedFurnitureId = id;
+    document.querySelectorAll('.mueble-box').forEach((el) => {
+      const match = el.dataset.id === id;
+      el.style.boxShadow = match ? SELECTED_SHADOW : 'none';
+      el.style.zIndex = match ? '30' : '20';
+    });
+    document.getElementById('mueble-name').value = item.name;
+    document.getElementById('mueble-w').value = String(item.w);
+    document.getElementById('mueble-h').value = String(item.h);
+    document.getElementById('mueble-rot').value = String(item.rot || 0);
+    setSelectedColorSwatch(item.color);
+    document.getElementById('mueble-submit').textContent = 'Guardar cambios';
+    document.getElementById('mueble-delete').classList.remove('hidden');
+    document.getElementById('mueble-cancel').classList.remove('hidden');
+    document.getElementById('mueble-form-title').textContent = 'Editar mueble';
+    renderLists();
+  }
+
+  function closeFurnitureEditor() {
+    selectedFurnitureId = null;
+    document.querySelectorAll('.mueble-box').forEach((el) => { el.style.boxShadow = 'none'; el.style.zIndex = '20'; });
+    document.getElementById('mueble-form').reset();
+    setSelectedColorSwatch(COLORS[0]);
+    document.getElementById('mueble-rot').value = '0';
+    document.getElementById('mueble-submit').textContent = 'Agregar mueble';
+    document.getElementById('mueble-delete').classList.add('hidden');
+    document.getElementById('mueble-cancel').classList.add('hidden');
+    document.getElementById('mueble-form-title').textContent = 'Nuevo mueble';
+  }
+
+  function deleteFurniture(id) {
+    state.furniture = state.furniture.filter((f) => f.id !== id);
+    if (selectedFurnitureId === id) closeFurnitureEditor();
+    saveState();
+    renderWorld();
+    renderLists();
+    updateWorldSize();
+  }
+
+  function duplicateFurniture(id) {
+    const item = state.furniture.find((f) => f.id === id);
+    if (!item) return;
+    state.furniture.push({ ...item, id: makeId('mueble'), name: `${item.name} (copia)`, x: item.x + 15, y: item.y + 15 });
+    saveState();
+    renderWorld();
+    renderLists();
+    updateWorldSize();
+  }
+
+  // ---- Listeners ----
+
+  document.getElementById('room-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('room-name').value.trim() || `Habitación ${state.rooms.length + 1}`;
+    const w = clampPositive(document.getElementById('room-w').value);
+    const h = clampPositive(document.getElementById('room-h').value);
+    if (!w || !h) return;
+    if (editingRoomId) {
+      const room = state.rooms.find((r) => r.id === editingRoomId);
+      if (room) { room.name = name; room.w = w; room.h = h; }
+    } else {
+      const offset = state.rooms.length * 20;
+      state.rooms.push({ id: makeId('sala'), name, w, h, x: 20 + offset, y: 20 + offset, locked: false });
+    }
+    saveState();
+    resetRoomForm();
+    renderWorld();
+    renderLists();
+    updateWorldSize();
+  });
+  document.getElementById('room-delete').addEventListener('click', () => {
+    if (editingRoomId) deleteRoom(editingRoomId);
+  });
+  document.getElementById('room-cancel').addEventListener('click', () => resetRoomForm());
+  document.getElementById('room-list').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+    const { action, id } = btn.dataset;
+    if (action === 'lock') toggleRoomLock(id);
+    else if (action === 'edit') openRoomEditor(id);
+    else if (action === 'delete') deleteRoom(id);
+  });
+
+  document.getElementById('mueble-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('mueble-name').value.trim() || `Mueble ${state.furniture.length + 1}`;
+    const w = clampPositive(document.getElementById('mueble-w').value);
+    const h = clampPositive(document.getElementById('mueble-h').value);
+    const rot = ((Math.round(Number(document.getElementById('mueble-rot').value)) % 360) + 360) % 360;
+    if (!w || !h) return;
+    if (selectedFurnitureId) {
+      const item = state.furniture.find((f) => f.id === selectedFurnitureId);
+      if (item) { item.name = name; item.w = w; item.h = h; item.rot = rot; item.color = selectedColor; }
+    } else {
+      const spot = nextFurnitureSpot();
+      state.furniture.push({ id: makeId('mueble'), name, w, h, x: spot.x, y: spot.y, rot, color: selectedColor });
+    }
+    saveState();
+    closeFurnitureEditor();
+    renderWorld();
+    renderLists();
+    updateWorldSize();
+  });
+  document.getElementById('mueble-delete').addEventListener('click', () => {
+    if (selectedFurnitureId) deleteFurniture(selectedFurnitureId);
+  });
+  document.getElementById('mueble-cancel').addEventListener('click', () => closeFurnitureEditor());
+  document.getElementById('mueble-rotate-90').addEventListener('click', () => {
+    const input = document.getElementById('mueble-rot');
+    const newVal = ((Number(input.value) + 90) % 360 + 360) % 360;
+    input.value = String(newVal);
+    if (selectedFurnitureId) {
+      const item = state.furniture.find((f) => f.id === selectedFurnitureId);
+      if (item) {
+        item.rot = newVal;
+        const el = document.querySelector(`.mueble-box[data-id="${selectedFurnitureId}"]`);
+        if (el) el.style.transform = `rotate(${newVal}deg)`;
+        saveState();
+      }
+    }
+  });
+  document.getElementById('furniture-list').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+    const { action, id } = btn.dataset;
+    if (action === 'select') openFurnitureEditor(id);
+    else if (action === 'duplicate') duplicateFurniture(id);
+    else if (action === 'delete') deleteFurniture(id);
+  });
+
+  document.getElementById('export-btn').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'plan-hogar.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  const importInput = document.getElementById('import-input');
+  document.getElementById('import-btn').addEventListener('click', () => importInput.click());
+  importInput.addEventListener('change', () => {
+    const file = importInput.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        if (!Array.isArray(parsed.rooms) || !Array.isArray(parsed.furniture)) throw new Error('Formato inválido');
+        state = { rooms: parsed.rooms, furniture: parsed.furniture };
+        closeFurnitureEditor();
+        resetRoomForm();
+        saveState();
+        renderWorld();
+        renderLists();
+        updateWorldSize();
+      } catch {
+        alert('El archivo no tiene un formato válido de plan de hogar.');
+      }
+      importInput.value = '';
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById('reset-btn').addEventListener('click', () => {
+    if (!confirm('¿Vaciar todo el plan? Esta acción no se puede deshacer.')) return;
+    state = { rooms: [], furniture: [] };
+    closeFurnitureEditor();
+    resetRoomForm();
+    saveState();
+    renderWorld();
+    renderLists();
+    updateWorldSize();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if ((e.key === 'Delete' || e.key === 'Backspace') && selectedFurnitureId) {
+      deleteFurniture(selectedFurnitureId);
+    } else if (e.key === 'Escape') {
+      closeFurnitureEditor();
+    }
+  });
+
+  // ---- Boot ----
+  buildColorSwatches();
+  renderWorld();
+  renderLists();
+  updateWorldSize();
+</script>
+
+<style>
+  #world {
+    background-image:
+      linear-gradient(to right, rgba(26, 43, 86, 0.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(26, 43, 86, 0.07) 1px, transparent 1px);
+    background-size: 75px 75px;
+    min-width: 100%;
+    min-height: 100%;
+  }
+</style>

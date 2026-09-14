@@ -5,12 +5,14 @@ interface Props {
   title?: string;
   description?: string;
   canonical?: string;
+  noindex?: boolean;
 }
 
 const {
   title = 'Matías Laporta | Asesoría Consultiva',
   description = 'Construimos el motor de adquisición y ventas que tu empresa necesita para escalar. Automatización, IA y estrategia comercial integradas.',
   canonical = 'https://matiaslaporta.com/',
+  noindex = false,
 } = Astro.props;
 ---
 
@@ -33,6 +35,7 @@ const {
     <meta name="generator" content={Astro.generator} />
     <meta name="theme-color" content="#1a2b56" />
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
