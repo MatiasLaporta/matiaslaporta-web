@@ -1,0 +1,494 @@
+---
+---
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Entre Canchas — Club Los Domos</title>
+  <script is:inline src="https://cdn.tailwindcss.com"></script>
+  <style is:inline>
+    body { background-color: #E8F0EE; font-family: system-ui, -apple-system, sans-serif; }
+    .app-shell { max-width: 420px; margin: 0 auto; min-height: 100vh; background-color: #F5FBF9; position: relative; padding-bottom: 76px; box-shadow: 0 20px 40px rgba(26,43,86,0.15); }
+    .nav-active { color: #1A2B56; font-weight: 700; border-top: 3px solid #F3CD74; }
+  </style>
+</head>
+<body>
+
+<div class="app-shell flex flex-col">
+
+  <!-- TOAST NOTIFICACIÓN -->
+  <div id="toast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-[#1A2B56] text-[#F5FBF9] px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium border border-[#F3CD74] max-w-[380px] text-center"></div>
+
+  <!-- MÓDULO 1: ONBOARDING / INGRESO -->
+  <section id="mod-1" class="p-6 flex-1 flex flex-col justify-between">
+    <div class="mt-8 text-center">
+      <div class="w-20 h-20 mx-auto rounded-2xl bg-[#1A2B56] flex items-center justify-center shadow-md mb-4 border-2 border-[#F3CD74]">
+        <span class="text-3xl">🎾</span>
+      </div>
+      <h1 class="text-2xl font-extrabold text-[#1A2B56] tracking-tight">Entre Canchas</h1>
+      <p class="text-sm text-[#2E7D32] font-semibold mt-1">Club de Pádel y Tenis Los Domos · Lampa</p>
+      <p class="text-xs text-slate-600 mt-4 leading-relaxed">
+        Reserva en segundos, acumula puntos variables por jugar en horarios valle o reciclar pelotas, y canjea beneficios reales en tu club.
+      </p>
+    </div>
+
+    <div class="bg-[#F5FBF9] border border-slate-200 rounded-2xl p-4 my-6 shadow-sm">
+      <p class="text-xs font-bold uppercase tracking-wider text-[#1A2B56] mb-2">Reglas del Programa (1 pt = $10 CLP)</p>
+      <ul class="text-xs text-slate-700 space-y-1.5">
+        <li>⚡ <strong>Horario Valle (09:00–16:00 h):</strong> +250 pts ($2.500 canje)</li>
+        <li>🔥 <strong>Horario Punta (18:00–23:00 h):</strong> +100 pts ($1.000 canje)</li>
+        <li>🏆 <strong>Bono Recurrencia (≥3 partidos/mes):</strong> +150 pts</li>
+        <li>♻️ <strong>Reciclaje 3 pelotas en Punto Limpio:</strong> +50 pts</li>
+      </ul>
+    </div>
+
+    <div class="space-y-3 mb-4">
+      <button id="btn-ingresar" type="button" class="w-full py-3.5 rounded-xl bg-[#1A2B56] text-[#F5FBF9] font-bold text-sm shadow-md hover:opacity-95 transition">
+        Ingresar como Deportista (+50 pts bienvenida)
+      </button>
+      <button id="btn-abrir-admin" type="button" class="w-full py-3 rounded-xl bg-[#F3CD74] text-[#1A2B56] font-bold text-sm shadow-sm hover:opacity-95 transition">
+        Entrar a Panel Comercial Club Los Domos (B2B)
+      </button>
+    </div>
+  </section>
+
+  <!-- HEADER INTERNO (Módulos 2 a 5) -->
+  <header id="app-header" class="hidden bg-[#1A2B56] text-[#F5FBF9] px-5 pt-5 pb-4 rounded-b-2xl shadow-md">
+    <div class="flex justify-between items-center">
+      <div>
+        <p class="text-[11px] uppercase tracking-wider text-[#F3CD74] font-semibold">Club Los Domos · Lampa</p>
+        <h2 class="text-lg font-bold">Entre Canchas</h2>
+      </div>
+      <div class="text-right">
+        <span id="header-pts" class="text-lg font-extrabold text-[#F3CD74]">450 pts</span>
+        <p id="header-clp" class="text-[11px] text-slate-200">Equiv. $4.500 CLP</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- MÓDULO 2: INICIO Y BILLETERA -->
+  <section id="mod-2" class="hidden p-5 space-y-4">
+    <div class="bg-[#1A2B56] text-[#F5FBF9] rounded-2xl p-4 shadow-md">
+      <div class="flex justify-between items-start">
+        <div>
+          <p class="text-xs text-slate-300">Saldo disponible</p>
+          <p id="wallet-pts" class="text-3xl font-extrabold text-[#F3CD74] mt-0.5">450 pts</p>
+          <p id="wallet-clp" class="text-xs text-slate-200 mt-0.5">Valor canjeable: $4.500 CLP</p>
+        </div>
+        <span class="bg-[#2E7D32] text-white text-[11px] font-bold px-2.5 py-1 rounded-full">Nivel Activo</span>
+      </div>
+
+      <div class="mt-4 pt-3 border-t border-slate-700">
+        <div class="flex justify-between text-xs mb-1">
+          <span>Bono Recurrencia Mensual (+150 pts)</span>
+          <span id="rec-label" class="font-bold text-[#F3CD74]">2 / 3 partidos</span>
+        </div>
+        <div class="w-full bg-slate-700 h-2 rounded-full overflow-hidden">
+          <div id="rec-bar" class="bg-[#F3CD74] h-2 transition-all" style="width: 66%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Acción rápida QR Reciclaje -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex items-center justify-between gap-3">
+      <div>
+        <p class="text-xs font-bold text-[#2E7D32] uppercase">Gamificación Verde</p>
+        <h3 class="text-sm font-bold text-[#1A2B56]">Punto Limpio de Pelotas</h3>
+        <p class="text-xs text-slate-600 mt-0.5">Deposita 3 pelotas usadas en recepción y suma <strong>+50 pts</strong>.</p>
+      </div>
+      <button id="btn-reciclar" type="button" class="shrink-0 bg-[#2E7D32] text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow hover:opacity-95 transition">
+        Escanear QR
+      </button>
+    </div>
+
+    <!-- Accesos rápidos -->
+    <div class="grid grid-cols-2 gap-3">
+      <button id="btn-quick-reservar" type="button" class="bg-white border border-slate-200 p-3.5 rounded-2xl text-left shadow-sm hover:border-[#1A2B56] transition">
+        <span class="text-xl">📅</span>
+        <p class="text-sm font-bold text-[#1A2B56] mt-1">Reservar Cancha</p>
+        <p class="text-[11px] text-[#2E7D32] font-semibold">Hasta +250 pts en valle</p>
+      </button>
+      <button id="btn-quick-canjes" type="button" class="bg-white border border-slate-200 p-3.5 rounded-2xl text-left shadow-sm hover:border-[#1A2B56] transition">
+        <span class="text-xl">🎁</span>
+        <p class="text-sm font-bold text-[#1A2B56] mt-1">Canjear Premios</p>
+        <p class="text-[11px] text-slate-500">4 categorías activas</p>
+      </button>
+    </div>
+
+    <!-- Últimos movimientos -->
+    <div>
+      <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Actividad reciente</h4>
+      <div id="home-history" class="space-y-2"></div>
+    </div>
+  </section>
+
+  <!-- MÓDULO 3: RESERVAS CON PUNTOS VARIABLES -->
+  <section id="mod-3" class="hidden p-5 space-y-4">
+    <div>
+      <h3 class="text-base font-extrabold text-[#1A2B56]">Reservar Cancha en Tiempo Real</h3>
+      <p class="text-xs text-slate-600">Juega en bloques diurnos (09:00–16:00 h) y multiplica tus puntos ×2.5.</p>
+    </div>
+
+    <div class="flex gap-2">
+      <button id="btn-padel" type="button" class="flex-1 py-2 rounded-xl text-xs font-bold bg-[#1A2B56] text-white">Pádel (4 canchas)</button>
+      <button id="btn-tenis" type="button" class="flex-1 py-2 rounded-xl text-xs font-bold bg-white text-[#1A2B56] border border-slate-300">Tenis (2 canchas)</button>
+    </div>
+
+    <div id="slots-list" class="space-y-2.5"></div>
+  </section>
+
+  <!-- MÓDULO 4: CATÁLOGO DE RECOMPENSAS -->
+  <section id="mod-4" class="hidden p-5 space-y-4">
+    <div class="flex justify-between items-center">
+      <div>
+        <h3 class="text-base font-extrabold text-[#1A2B56]">Catálogo de Canjes</h3>
+        <p class="text-xs text-slate-600">Validación inmediata con código QR en recepción.</p>
+      </div>
+      <span id="cat-pts" class="bg-[#F3CD74] text-[#1A2B56] text-xs font-extrabold px-3 py-1 rounded-full">450 pts</span>
+    </div>
+
+    <div id="rewards-list" class="space-y-2.5"></div>
+
+    <div id="active-vouchers-box" class="hidden pt-2">
+      <h4 class="text-xs font-bold uppercase tracking-wider text-[#2E7D32] mb-2">Tus Cupones Activos (Mostrar en Club)</h4>
+      <div id="vouchers-list" class="space-y-2"></div>
+    </div>
+  </section>
+
+  <!-- MÓDULO 5: HISTORIAL Y PANEL ADMIN B2B CLUB LOS DOMOS -->
+  <section id="mod-5" class="hidden p-5 space-y-4">
+    <div class="flex bg-slate-200 p-1 rounded-xl">
+      <button id="subtab-user" type="button" class="flex-1 py-1.5 text-xs font-bold rounded-lg bg-[#1A2B56] text-white">Historial Jugador</button>
+      <button id="subtab-admin" type="button" class="flex-1 py-1.5 text-xs font-bold rounded-lg text-slate-700">Panel Club Los Domos</button>
+    </div>
+
+    <!-- Vista Historial Jugador -->
+    <div id="view-user" class="space-y-2">
+      <p class="text-xs text-slate-600 mb-2">Registro completo de reservas, bonificaciones y canjes realizados.</p>
+      <div id="full-history" class="space-y-2"></div>
+    </div>
+
+    <!-- Vista Panel Admin B2B -->
+    <div id="view-admin" class="hidden space-y-3">
+      <div class="bg-[#1A2B56] text-white p-4 rounded-2xl">
+        <p class="text-[11px] uppercase text-[#F3CD74] font-bold">Analítica Comercial B2B · Los Domos</p>
+        <h3 class="text-base font-bold mt-0.5">Tablero de Control Operativo</h3>
+        <div class="grid grid-cols-2 gap-2.5 mt-3">
+          <div class="bg-slate-800/80 p-2.5 rounded-xl">
+            <p class="text-[11px] text-slate-300">Ocupación Valle</p>
+            <p class="text-lg font-extrabold text-[#F3CD74]">33,5 %</p>
+            <p class="text-[10px] text-emerald-400">+19,6 % vs base (28 %)</p>
+          </div>
+          <div class="bg-slate-800/80 p-2.5 rounded-xl">
+            <p class="text-[11px] text-slate-300">Reservas Digitales</p>
+            <p class="text-lg font-extrabold text-white">72,0 %</p>
+            <p class="text-[10px] text-emerald-400">Meta: ≥ 70 %</p>
+          </div>
+          <div class="bg-slate-800/80 p-2.5 rounded-xl">
+            <p class="text-[11px] text-slate-300">Pelotas Recicladas</p>
+            <p id="admin-balls" class="text-lg font-extrabold text-emerald-400">165 un.</p>
+            <p class="text-[10px] text-slate-300">Meta: 150 un./mes</p>
+          </div>
+          <div class="bg-slate-800/80 p-2.5 rounded-xl">
+            <p class="text-[11px] text-slate-300">Ingreso Neto Club</p>
+            <p class="text-lg font-extrabold text-[#F3CD74]">$1.619.200</p>
+            <p class="text-[10px] text-slate-300">80 reservas valle/mes</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white border border-slate-200 p-3.5 rounded-2xl">
+        <p class="text-xs font-bold text-[#1A2B56]">Validación en Recepción (QR)</p>
+        <p class="text-xs text-slate-600 mt-0.5">Simula el escaneo del código QR de un jugador al llegar a cancha o canjear premio.</p>
+        <button id="btn-simular-qr" type="button" class="mt-2.5 w-full py-2.5 rounded-xl bg-[#2E7D32] text-white text-xs font-bold hover:opacity-95 transition">
+          Simular Lectura QR en Recepción
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- NAVEGACIÓN INFERIOR -->
+  <nav id="bottom-nav" class="hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[420px] bg-white border-t border-slate-200 grid grid-cols-5 text-center py-2 text-[11px] text-slate-500 z-40">
+    <button id="nav-1" data-tab="1" type="button" class="flex flex-col items-center py-1"><span>🚪</span>Ingreso</button>
+    <button id="nav-2" data-tab="2" type="button" class="flex flex-col items-center py-1 nav-active"><span>🏠</span>Inicio</button>
+    <button id="nav-3" data-tab="3" type="button" class="flex flex-col items-center py-1"><span>📅</span>Reservar</button>
+    <button id="nav-4" data-tab="4" type="button" class="flex flex-col items-center py-1"><span>🎁</span>Canjes</button>
+    <button id="nav-5" data-tab="5" type="button" class="flex flex-col items-center py-1"><span>📊</span>Panel</button>
+  </nav>
+
+</div>
+
+<script is:inline>
+  document.addEventListener('DOMContentLoaded', () => {
+    const state = {
+      points: 450,
+      monthlyMatches: 2,
+      deporte: 'Pádel',
+      ballsRecycled: 165,
+      welcomeClaimed: false,
+      vouchers: [],
+      history: [
+        { title: 'Reserva Horario Valle (10:30 h)', desc: 'Pádel Cancha 2 · Tarifa $18.000', pts: '+250 pts', type: 'gain' },
+        { title: 'Bono Reciclaje Punto Limpio', desc: '3 pelotas entregadas en recepción', pts: '+50 pts', type: 'gain' },
+        { title: 'Canje Bebida Isotónica 500 ml', desc: 'Validado vía QR en cafetería', pts: '-150 pts', type: 'spend' }
+      ]
+    };
+
+    const slotsData = [
+      { time: '10:00 - 11:30 h', label: 'Horario Valle (2.5x)', price: '$18.000', pts: 250, valle: true },
+      { time: '14:30 - 16:00 h', label: 'Horario Valle (2.5x)', price: '$18.000', pts: 250, valle: true },
+      { time: '19:00 - 20:30 h', label: 'Horario Punta', price: '$24.000', pts: 100, valle: false },
+      { time: '21:00 - 22:30 h', label: 'Horario Punta', price: '$24.000', pts: 100, valle: false }
+    ];
+
+    const rewardsData = [
+      { id: 1, name: 'Descuento $2.500 en Cancha Valle', cost: 250, desc: 'Válido lun–vie 09:00 a 16:00 h' },
+      { id: 2, name: 'Bebida Isotónica 500 ml', cost: 150, desc: 'Retiro inmediato en cafetería del club' },
+      { id: 3, name: 'Tubo de 3 Pelotas Pádel / Tenis', cost: 450, desc: 'Stock sujeto a disponibilidad en tienda' },
+      { id: 4, name: 'Cupo Clínica Grupal de Iniciación', cost: 600, desc: 'Clase de 60 min con profesor del club' }
+    ];
+
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+    function renderSlots() {
+      document.getElementById('slots-list').innerHTML = slotsData.map((s, i) => `
+        <div class="bg-white border ${s.valle ? 'border-[#2E7D32]' : 'border-slate-200'} rounded-2xl p-3.5 shadow-sm flex justify-between items-center">
+          <div>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${s.valle ? 'bg-[#F3CD74] text-[#1A2B56]' : 'bg-slate-100 text-slate-700'}">
+              +${s.pts} PTS · ${s.label}
+            </span>
+            <p class="text-sm font-bold text-[#1A2B56] mt-1">${s.time}</p>
+            <p class="text-xs text-slate-500">${state.deporte} · Arrienda por ${s.price}</p>
+          </div>
+          <button type="button" data-slot="${i}" class="btn-reservar bg-[#1A2B56] text-white text-xs font-bold px-3.5 py-2.5 rounded-xl hover:opacity-95 transition">
+            Reservar
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function renderRewards() {
+      document.getElementById('rewards-list').innerHTML = rewardsData.map(r => `
+        <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex justify-between items-center gap-3">
+          <div>
+            <p class="text-sm font-bold text-[#1A2B56]">${r.name}</p>
+            <p class="text-xs text-slate-500">${r.desc}</p>
+            <p class="text-xs font-extrabold text-[#2E7D32] mt-1">${r.cost} pts ($${(r.cost * 10).toLocaleString('es-CL')})</p>
+          </div>
+          <button type="button" data-reward="${r.id}" class="btn-canjear shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold ${state.points >= r.cost ? 'bg-[#2E7D32] text-white' : 'bg-slate-200 text-slate-400'}">
+            Canjear
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function renderVouchers() {
+      const box = document.getElementById('active-vouchers-box');
+      if (state.vouchers.length === 0) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      document.getElementById('vouchers-list').innerHTML = state.vouchers.map(v => `
+        <div class="bg-[#1A2B56] text-white p-3 rounded-xl flex justify-between items-center">
+          <div>
+            <p class="text-xs font-bold text-[#F3CD74]">${v.name}</p>
+            <p class="text-[11px] text-slate-300">Código QR: <strong>${v.code}</strong></p>
+          </div>
+          <span class="text-xl">📲</span>
+        </div>
+      `).join('');
+    }
+
+    function renderHistory() {
+      const html = state.history.map(h => `
+        <div class="bg-white border border-slate-200 p-3 rounded-xl flex justify-between items-center">
+          <div>
+            <p class="text-xs font-bold text-[#1A2B56]">${h.title}</p>
+            <p class="text-[11px] text-slate-500">${h.desc}</p>
+          </div>
+          <span class="text-xs font-extrabold ${h.type === 'gain' ? 'text-[#2E7D32]' : 'text-amber-700'}">${h.pts}</span>
+        </div>
+      `).join('');
+      document.getElementById('home-history').innerHTML = html;
+      document.getElementById('full-history').innerHTML = html;
+    }
+
+    function updateUI() {
+      const clp = (state.points * 10).toLocaleString('es-CL');
+      document.getElementById('header-pts').textContent = `${state.points} pts`;
+      document.getElementById('header-clp').textContent = `Equiv. $${clp} CLP`;
+      document.getElementById('wallet-pts').textContent = `${state.points} pts`;
+      document.getElementById('wallet-clp').textContent = `Valor canjeable: $${clp} CLP`;
+      document.getElementById('cat-pts').textContent = `${state.points} pts`;
+      document.getElementById('admin-balls').textContent = `${state.ballsRecycled} un.`;
+
+      const progress = Math.min((state.monthlyMatches / 3) * 100, 100);
+      document.getElementById('rec-label').textContent = `${state.monthlyMatches} / 3 partidos`;
+      document.getElementById('rec-bar').style.width = `${progress}%`;
+
+      renderHistory();
+      renderSlots();
+      renderRewards();
+      renderVouchers();
+    }
+
+    function switchTab(num) {
+      for (let i = 1; i <= 5; i++) {
+        document.getElementById(`mod-${i}`).classList.add('hidden');
+        const nav = document.getElementById(`nav-${i}`);
+        if (nav) nav.classList.remove('nav-active');
+      }
+      document.getElementById(`mod-${num}`).classList.remove('hidden');
+      if (num === 1) {
+        document.getElementById('app-header').classList.add('hidden');
+        document.getElementById('bottom-nav').classList.add('hidden');
+      } else {
+        document.getElementById('app-header').classList.remove('hidden');
+        document.getElementById('bottom-nav').classList.remove('hidden');
+        document.getElementById(`nav-${num}`).classList.add('nav-active');
+      }
+      updateUI();
+    }
+
+    function setDeporte(dep) {
+      state.deporte = dep;
+      document.getElementById('btn-padel').className = dep === 'Pádel'
+        ? 'flex-1 py-2 rounded-xl text-xs font-bold bg-[#1A2B56] text-white'
+        : 'flex-1 py-2 rounded-xl text-xs font-bold bg-white text-[#1A2B56] border border-slate-300';
+      document.getElementById('btn-tenis').className = dep === 'Tenis'
+        ? 'flex-1 py-2 rounded-xl text-xs font-bold bg-[#1A2B56] text-white'
+        : 'flex-1 py-2 rounded-xl text-xs font-bold bg-white text-[#1A2B56] border border-slate-300';
+      renderSlots();
+    }
+
+    function setMod5View(view) {
+      document.getElementById('view-user').classList.toggle('hidden', view !== 'user');
+      document.getElementById('view-admin').classList.toggle('hidden', view !== 'admin');
+      document.getElementById('subtab-user').className = view === 'user'
+        ? 'flex-1 py-1.5 text-xs font-bold rounded-lg bg-[#1A2B56] text-white'
+        : 'flex-1 py-1.5 text-xs font-bold rounded-lg text-slate-700';
+      document.getElementById('subtab-admin').className = view === 'admin'
+        ? 'flex-1 py-1.5 text-xs font-bold rounded-lg bg-[#1A2B56] text-white'
+        : 'flex-1 py-1.5 text-xs font-bold rounded-lg text-slate-700';
+    }
+
+    function reservarSlot(idx) {
+      const s = slotsData[idx];
+      if (!s) return;
+      state.points += s.pts;
+      state.monthlyMatches += 1;
+      state.history.unshift({
+        title: `Reserva ${state.deporte} (${s.time})`,
+        desc: `${s.label} · Tarifa ${s.price} · QR #LD-${Math.floor(1000 + Math.random() * 9000)}`,
+        pts: `+${s.pts} pts`,
+        type: 'gain'
+      });
+      if (state.monthlyMatches === 3) {
+        state.points += 150;
+        state.history.unshift({
+          title: '¡Bono Recurrencia Mensual!',
+          desc: 'Completaste 3 reservas en el mes',
+          pts: '+150 pts',
+          type: 'gain'
+        });
+        showToast(`🏆 ¡Reserva confirmada + Bono Recurrencia (+${s.pts + 150} pts)!`);
+      } else {
+        showToast(`✅ Cancha reservada: +${s.pts} puntos ganados`);
+      }
+      updateUI();
+    }
+
+    function canjearPremio(id) {
+      const r = rewardsData.find(x => x.id === id);
+      if (!r) return;
+      if (state.points < r.cost) {
+        showToast('⚠️ Saldo insuficiente para este canje');
+        return;
+      }
+      state.points -= r.cost;
+      const code = `EC-${Math.floor(10000 + Math.random() * 90000)}`;
+      state.vouchers.unshift({ name: r.name, code });
+      state.history.unshift({
+        title: `Canje: ${r.name}`,
+        desc: `Cupón QR ${code}`,
+        pts: `-${r.cost} pts`,
+        type: 'spend'
+      });
+      showToast(`🎁 ¡Canje exitoso! Código QR ${code} generado`);
+      updateUI();
+    }
+
+    document.getElementById('btn-ingresar').addEventListener('click', () => {
+      if (!state.welcomeClaimed) {
+        state.points += 50;
+        state.welcomeClaimed = true;
+        state.history.unshift({
+          title: 'Bono Bienvenida App',
+          desc: 'Registro inicial en Entre Canchas',
+          pts: '+50 pts',
+          type: 'gain'
+        });
+        showToast('🎉 ¡Bienvenido! +50 puntos acreditados');
+      }
+      switchTab(2);
+    });
+
+    document.getElementById('btn-abrir-admin').addEventListener('click', () => {
+      switchTab(5);
+      setMod5View('admin');
+    });
+
+    document.getElementById('btn-reciclar').addEventListener('click', () => {
+      state.points += 50;
+      state.ballsRecycled += 3;
+      state.history.unshift({
+        title: 'Reciclaje Punto Limpio (QR)',
+        desc: '3 pelotas depositadas en Los Domos',
+        pts: '+50 pts',
+        type: 'gain'
+      });
+      showToast('♻️ QR validado: +50 puntos ecológicos sumados');
+      updateUI();
+    });
+
+    document.getElementById('btn-quick-reservar').addEventListener('click', () => switchTab(3));
+    document.getElementById('btn-quick-canjes').addEventListener('click', () => switchTab(4));
+    document.getElementById('btn-padel').addEventListener('click', () => setDeporte('Pádel'));
+    document.getElementById('btn-tenis').addEventListener('click', () => setDeporte('Tenis'));
+    document.getElementById('subtab-user').addEventListener('click', () => setMod5View('user'));
+    document.getElementById('subtab-admin').addEventListener('click', () => setMod5View('admin'));
+    document.getElementById('btn-simular-qr').addEventListener('click', () => {
+      showToast('✅ QR validado en recepción: asistencia y puntos confirmados');
+    });
+
+    document.querySelectorAll('#bottom-nav button[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        switchTab(Number(btn.dataset.tab));
+      });
+    });
+
+    document.getElementById('slots-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('.btn-reservar');
+      if (btn) reservarSlot(Number(btn.dataset.slot));
+    });
+
+    document.getElementById('rewards-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('.btn-canjear');
+      if (btn) canjearPremio(Number(btn.dataset.reward));
+    });
+
+    updateUI();
+  });
+</script>
+</body>
+</html>
