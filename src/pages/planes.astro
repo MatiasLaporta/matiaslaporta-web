@@ -1,0 +1,427 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { sections, clp, usd } from '../data/planes';
+
+const card =
+  'group relative rounded-2xl border border-tertiary bg-primary/80 backdrop-blur transition-all duration-200 hover:border-accent/70 data-[selected=true]:border-secondary data-[selected=true]:shadow-[0_0_30px_-8px_rgba(243,205,116,0.45)]';
+
+const check =
+  'flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full border border-tertiary text-transparent transition-all duration-200 group-data-[selected=true]:scale-110 group-data-[selected=true]:border-accent group-data-[selected=true]:bg-accent group-data-[selected=true]:text-dark';
+
+const stepper =
+  'flex h-11 w-11 items-center justify-center rounded-full border border-tertiary text-xl text-background transition hover:border-accent hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-30';
+
+const hint = { single: 'Elige 1', multi: 'Suma los que necesites', counter: 'Elige la cantidad' };
+---
+
+<Layout
+  title="Planes y Precios | Matías Laporta"
+  description="Arma tu presupuesto de publicidad digital, sitios web, redes sociales, IA y CRM para tu emprendimiento o pyme en Chile. Precios claros en CLP."
+  canonical="https://matiaslaporta.com/planes"
+>
+  <Header />
+
+  <main class="bg-dark text-background">
+    <!-- Hero compacto -->
+    <section class="mx-auto max-w-7xl px-4 pb-6 pt-10 sm:px-6 md:pt-14 lg:px-8">
+      <p class="inline-flex items-center gap-2 rounded-full border border-secondary/40 bg-secondary/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-secondary">
+        <span class="h-1.5 w-1.5 rounded-full bg-secondary shadow-[0_0_8px_#f3cd74]"></span>
+        Emprendedores y pymes en Chile
+      </p>
+      <h1 class="mt-4 max-w-3xl font-display text-3xl font-bold leading-tight sm:text-4xl lg:text-5xl">
+        Digitaliza y haz crecer tu negocio,
+        <span class="text-secondary [text-shadow:_0_0_20px_rgba(243,205,116,0.45)]">sin letra chica</span>
+      </h1>
+      <p class="mt-3 max-w-2xl text-base text-background/75">
+        Elige solo lo que necesitas y mira tu presupuesto al instante.
+      </p>
+
+      <ul class="mt-5 flex flex-col gap-2 text-sm sm:flex-row sm:flex-wrap">
+        <li class="rounded-xl border border-tertiary bg-primary px-4 py-2">
+          Todos los precios en <strong class="text-secondary">CLP netos</strong> (+ IVA)
+        </li>
+        <li class="rounded-xl border border-tertiary bg-primary px-4 py-2">
+          La pauta publicitaria se paga <strong class="text-accent">directo a cada plataforma</strong>
+        </li>
+      </ul>
+
+      <nav aria-label="Categorías" class="mt-6 flex gap-2 overflow-x-auto pb-1">
+        {sections.map((s) => (
+          <a href={`#${s.id}`} class="whitespace-nowrap rounded-full border border-tertiary px-4 py-2 text-sm font-medium text-background/90 transition hover:border-accent hover:text-accent">
+            {s.label}
+          </a>
+        ))}
+      </nav>
+    </section>
+
+    <div class="mx-auto grid max-w-7xl gap-8 px-4 pb-16 sm:px-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)] lg:px-8">
+      <!-- Catálogo -->
+      <div id="catalogo" class="space-y-12">
+        {sections.map((section) => (
+          <section id={section.id} class="scroll-mt-24">
+            <h2 class="font-display text-2xl font-bold">{section.title}</h2>
+            {section.note && (
+              <p class="mt-3 rounded-xl border border-accent/40 bg-accent/10 px-4 py-3 text-sm text-background/90">
+                {section.note}
+              </p>
+            )}
+
+            {section.groups.map((group) => (
+              <div class={group.title ? 'mt-7' : 'mt-3'} role="group" aria-label={group.title || section.title}>
+                {group.title && (
+                  <div class="mb-3 flex flex-wrap items-baseline justify-between gap-x-3">
+                    <h3 class="font-display text-lg font-semibold">{group.title}</h3>
+                    <span class="text-xs uppercase tracking-wider text-background/60">{hint[group.mode]}</span>
+                  </div>
+                )}
+
+                <div class:list={['grid gap-3', group.items.length > 1 && 'sm:grid-cols-2', group.items.length === 3 && 'xl:grid-cols-3', group.items.length === 4 && 'xl:grid-cols-4']}>
+                  {group.items.map((item) => (
+                    <article class:list={[card, 'flex flex-col']} data-card={item.id} data-selected="false">
+                      {group.mode === 'counter' ? (
+                        <div class="flex flex-1 flex-col p-4">
+                          <h4 class="font-semibold">{item.name}</h4>
+                          {item.desc && <p class="mt-1 text-sm text-background/70">{item.desc}</p>}
+                          <div class="mt-auto flex flex-wrap items-end justify-between gap-3 pt-4">
+                            <p>
+                              <span class="block font-display text-2xl font-bold text-secondary">{clp(item.price)}</span>
+                              <span class="text-xs text-background/60">Pago único</span>
+                            </p>
+                            <div class="flex items-center gap-2">
+                              <button type="button" class={stepper} data-dec={item.id} aria-label={`Quitar ${item.name}`} disabled>−</button>
+                              <output class="w-6 text-center font-display text-lg font-bold group-data-[selected=true]:text-accent" data-qty={item.id}>0</output>
+                              <button type="button" class={stepper} data-inc={item.id} aria-label={`Agregar ${item.name}`}>+</button>
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        <>
+                          <button type="button" class="flex flex-1 flex-col rounded-2xl p-4 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent active:scale-[0.98]" data-select={item.id} aria-pressed="false">
+                            <span class="flex w-full items-start justify-between gap-3">
+                              <span class="font-semibold">{item.name}</span>
+                              <span class={check} aria-hidden="true">
+                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7" /></svg>
+                              </span>
+                            </span>
+                            {item.desc && <span class="mt-1 text-sm text-background/70">{item.desc}</span>}
+                            <span class="mt-auto block pt-4">
+                              <span class="font-display text-2xl font-bold text-secondary" data-price={item.id}>{clp(item.price)}</span>
+                              <span class="ml-1 text-xs text-background/60" data-period={item.id}>{group.period === 'mensual' ? '/mes' : 'pago único'}</span>
+                            </span>
+                            {item.pauta && (
+                              <span class="mt-1 block text-xs text-background/60">Pauta mín. recomendada: {usd(item.pauta)}</span>
+                            )}
+                          </button>
+
+                          {item.yearly && (
+                            <div class="border-t border-tertiary px-4 py-3">
+                              <div class="grid grid-cols-2 gap-1 rounded-full bg-dark p-1" role="group" aria-label={`Forma de cobro de ${item.name}`}>
+                                {(['mensual', 'anual'] as const).map((b) => (
+                                  <button
+                                    type="button"
+                                    class="rounded-full py-2 text-xs font-semibold capitalize text-background/70 transition aria-pressed:bg-accent aria-pressed:text-dark"
+                                    data-billing={b}
+                                    data-for={item.id}
+                                    aria-pressed={b === 'mensual' ? 'true' : 'false'}
+                                  >
+                                    {b}
+                                  </button>
+                                ))}
+                              </div>
+                              <p class="mt-2 text-center">
+                                <span class="inline-block rounded-full border border-accent/50 bg-accent/10 px-2.5 py-0.5 text-xs font-semibold text-accent">Ahorras 2 meses</span>
+                                <span class="mt-1 block text-xs text-background/60">{clp(item.price * 12 - item.yearly)} al año pagando anual</span>
+                              </p>
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </article>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </section>
+        ))}
+      </div>
+
+      <!-- Resumen: columna sticky en desktop, barra inferior desplegable en mobile -->
+      <aside
+        id="resumen"
+        data-open="false"
+        aria-label="Resumen de tu presupuesto"
+        class="group/resumen fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col rounded-t-3xl border border-b-0 border-secondary/50 bg-primary shadow-[0_-12px_40px_-12px_rgba(243,205,116,0.35)] lg:sticky lg:inset-x-auto lg:bottom-auto lg:top-20 lg:z-10 lg:max-h-[calc(100dvh-6rem)] lg:self-start lg:rounded-2xl lg:border-b lg:border-tertiary lg:shadow-none"
+      >
+        <button id="resumen-toggle" type="button" class="flex w-full items-center justify-between gap-3 px-4 py-3 text-left lg:hidden" aria-expanded="false" aria-controls="resumen-body">
+          <span>
+            <span class="block text-xs text-background/60">Tu presupuesto (neto)</span>
+            <span class="font-display text-xl font-bold text-secondary"><span data-total="mensual">$0</span><span class="text-sm font-medium"> /mes</span></span>
+            <span id="bar-extra" class="block text-xs text-background/75 [&[hidden]]:hidden" hidden></span>
+          </span>
+          <span class="flex items-center gap-2 rounded-full bg-secondary px-4 py-2 text-sm font-semibold text-dark">
+            <span class="group-data-[open=true]/resumen:hidden">Ver detalle</span>
+            <span class="hidden group-data-[open=true]/resumen:inline">Cerrar</span>
+            <svg class="h-4 w-4 transition-transform group-data-[open=true]/resumen:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6" /></svg>
+          </span>
+        </button>
+
+        <div id="resumen-body" class="hidden min-h-0 flex-col border-t border-tertiary group-data-[open=true]/resumen:flex lg:flex lg:border-t-0">
+          <div class="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-4">
+            <h2 class="hidden font-display text-lg font-bold lg:block">Tu presupuesto</h2>
+
+            <!-- Bloque 1 -->
+            <section>
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-accent">1. Inversión mensual</h3>
+              <ul class="mt-2 space-y-1" data-list="mensual"></ul>
+              <p class="mt-2 text-sm text-background/50" data-empty="mensual">Sin servicios mensuales.</p>
+              <p class="mt-3 flex flex-wrap items-baseline justify-between gap-2 border-t border-tertiary pt-3">
+                <span class="text-sm">Subtotal mensualidad</span>
+                <span class="font-display text-xl font-bold text-secondary"><span data-total="mensual">$0</span> <span class="text-xs font-medium">CLP / mes</span></span>
+              </p>
+            </section>
+
+            <!-- Bloque 2 -->
+            <section>
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-accent">2. Pagos únicos</h3>
+              <ul class="mt-2 space-y-1" data-list="unico"></ul>
+              <p class="mt-2 text-sm text-background/50" data-empty="unico">Sin pagos únicos.</p>
+              <p class="mt-3 flex flex-wrap items-baseline justify-between gap-2 border-t border-tertiary pt-3">
+                <span class="text-sm">Subtotal pago único</span>
+                <span class="font-display text-xl font-bold text-secondary"><span data-total="unico">$0</span> <span class="text-xs font-medium">CLP</span></span>
+              </p>
+            </section>
+
+            <!-- Planes anuales: solo si hay alguno -->
+            <section data-block="anual" hidden>
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-accent">Planes anuales</h3>
+              <ul class="mt-2 space-y-1" data-list="anual"></ul>
+              <p class="mt-3 flex flex-wrap items-baseline justify-between gap-2 border-t border-tertiary pt-3">
+                <span class="text-sm">Subtotal anual</span>
+                <span class="font-display text-xl font-bold text-secondary"><span data-total="anual">$0</span> <span class="text-xs font-medium">CLP / año</span></span>
+              </p>
+              <p class="mt-2 rounded-lg border border-accent/50 bg-accent/10 px-3 py-2 text-xs font-semibold text-accent">
+                Ahorras <span data-total="ahorro">$0</span> al año (2 meses gratis)
+              </p>
+            </section>
+
+            <!-- Pauta: solo si hay campañas -->
+            <section data-block="pauta" hidden class="rounded-xl border border-dashed border-tertiary p-3">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-background/70">Pauta publicitaria (aparte)</h3>
+              <p class="mt-1 text-sm">Mínimo recomendado: <strong class="text-accent"><span data-total="pauta">US$0</span> / mes</strong></p>
+              <p class="mt-1 text-xs text-background/60">Se paga directo a cada plataforma. No está incluida en los totales.</p>
+            </section>
+          </div>
+
+          <div class="space-y-2 border-t border-tertiary p-4">
+            <p class="flex items-baseline justify-between gap-2">
+              <span class="text-sm">Primer pago estimado</span>
+              <span class="font-display text-lg font-bold"><span data-total="inicial">$0</span> <span class="text-xs font-medium">+ IVA</span></span>
+            </p>
+            <a id="cta-whatsapp" href="https://wa.me/56983306813" target="_blank" rel="noopener noreferrer" class="flex w-full items-center justify-center rounded-full bg-secondary px-5 py-3 text-sm font-semibold text-dark transition hover:-translate-y-0.5 hover:shadow-glow">
+              Enviar mi cotización por WhatsApp
+            </a>
+            <a id="cta-reunion" href="https://calendar.app.google/2yt17PjZkAg5CcDE9" target="_blank" rel="noopener noreferrer" class="flex w-full items-center justify-center rounded-full border border-accent px-5 py-2.5 text-sm font-semibold text-accent transition hover:bg-accent/10">
+              Agendar reunión
+            </a>
+          </div>
+        </div>
+      </aside>
+    </div>
+    <p id="anuncio" class="sr-only" aria-live="polite"></p>
+  </main>
+
+  <div id="resumen-fondo" class="fixed inset-0 z-[45] hidden bg-dark/70 lg:hidden"></div>
+
+  <!-- El padding evita que la barra fija de mobile tape el footer -->
+  <div class="bg-background pb-24 lg:pb-0">
+    <Footer />
+  </div>
+</Layout>
+
+<script>
+  import { sections, clp, usd, type Item, type Group } from '../data/planes';
+
+  type Bucket = 'mensual' | 'unico' | 'anual';
+
+  const catalog = new Map<string, { item: Item; group: Group; label: string }>();
+  sections.forEach((s) =>
+    s.groups.forEach((group) =>
+      group.items.forEach((item) => {
+        // Los nombres cortos (Starter, Pro…) necesitan la categoría para entenderse en el resumen
+        const prefixed = group.mode === 'single' && !['desarrollo', 'crm'].includes(group.id);
+        const label = prefixed ? `${group.title.replace(/ \(.*\)/, '')}: ${item.name}` : group.id === 'crm' ? `CRM: ${item.name}` : item.name;
+        catalog.set(item.id, { item, group, label });
+      }),
+    ),
+  );
+
+  const quantities = new Map<string, number>(); // id -> cantidad (ausente = no elegido)
+  const annual = new Set<string>(); // ids con cobro anual
+
+  const $ = <T extends Element = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
+  const $$ = (sel: string) => document.querySelectorAll<HTMLElement>(sel);
+
+  function lines() {
+    // Recorre el catálogo (no la selección) para que el resumen mantenga un orden estable
+    return [...catalog.values()]
+      .filter(({ item }) => quantities.has(item.id))
+      .map(({ item, group, label }) => {
+        const qty = quantities.get(item.id)!;
+        const bucket: Bucket = annual.has(item.id) ? 'anual' : group.period;
+        const unit = bucket === 'anual' ? item.yearly! : item.price;
+        return { item, bucket, qty, label: qty > 1 ? `${qty}× ${label}` : label, amount: unit * qty };
+      });
+  }
+
+  function totals(rows: ReturnType<typeof lines>) {
+    const sum = (b: Bucket) => rows.filter((r) => r.bucket === b).reduce((a, r) => a + r.amount, 0);
+    const mensual = sum('mensual');
+    const unico = sum('unico');
+    const anual = sum('anual');
+    return {
+      mensual,
+      unico,
+      anual,
+      inicial: mensual + unico + anual,
+      ahorro: rows.filter((r) => r.bucket === 'anual').reduce((a, r) => a + r.item.price * 12 - r.item.yearly!, 0),
+      pauta: rows.reduce((a, r) => a + (r.item.pauta ?? 0), 0),
+    };
+  }
+
+  function whatsappText(rows: ReturnType<typeof lines>, t: ReturnType<typeof totals>) {
+    if (!rows.length) return 'Hola Matías, quiero cotizar un plan para mi negocio.';
+    const block = (title: string, b: Bucket, total: string) => {
+      const own = rows.filter((r) => r.bucket === b);
+      return own.length ? `\n\n*${title}*\n${own.map((r) => `• ${r.label}: ${clp(r.amount)}`).join('\n')}\nSubtotal: ${total}` : '';
+    };
+    return (
+      'Hola Matías, armé este presupuesto en tu web:' +
+      block('Mensual', 'mensual', `${clp(t.mensual)} /mes`) +
+      block('Pago único', 'unico', clp(t.unico)) +
+      block('Anual', 'anual', `${clp(t.anual)} /año`) +
+      `\n\nPrimer pago estimado: ${clp(t.inicial)} + IVA` +
+      (t.pauta ? `\nPauta mínima recomendada (aparte): ${usd(t.pauta)} /mes` : '')
+    );
+  }
+
+  function render() {
+    const rows = lines();
+    const t = totals(rows);
+
+    catalog.forEach(({ item, group }) => {
+      const qty = quantities.get(item.id) ?? 0;
+      $(`[data-card="${item.id}"]`).dataset.selected = String(qty > 0);
+      if (group.mode === 'counter') {
+        $(`[data-qty="${item.id}"]`).textContent = String(qty);
+        $<HTMLButtonElement>(`[data-dec="${item.id}"]`).disabled = qty === 0;
+        return;
+      }
+      $(`[data-select="${item.id}"]`).setAttribute('aria-pressed', String(qty > 0));
+      if (item.yearly) {
+        const isAnnual = annual.has(item.id);
+        $(`[data-price="${item.id}"]`).textContent = clp(isAnnual ? item.yearly : item.price);
+        $(`[data-period="${item.id}"]`).textContent = isAnnual ? '/año' : '/mes';
+        $$(`[data-for="${item.id}"]`).forEach((b) =>
+          b.setAttribute('aria-pressed', String((b.dataset.billing === 'anual') === isAnnual)),
+        );
+      }
+    });
+
+    (['mensual', 'unico', 'anual'] as Bucket[]).forEach((bucket) => {
+      const own = rows.filter((r) => r.bucket === bucket);
+      $(`[data-list="${bucket}"]`).replaceChildren(
+        ...own.map((r) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-center gap-2 text-sm';
+          const name = document.createElement('span');
+          name.className = 'min-w-0 flex-1 text-background/85';
+          name.textContent = r.label;
+          const price = document.createElement('span');
+          price.className = 'font-semibold tabular-nums';
+          price.textContent = clp(r.amount);
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-lg text-background/60 transition hover:bg-tertiary hover:text-background';
+          del.dataset.remove = r.item.id;
+          del.setAttribute('aria-label', `Quitar ${r.label}`);
+          del.textContent = '×';
+          li.append(name, price, del);
+          return li;
+        }),
+      );
+      const empty = document.querySelector<HTMLElement>(`[data-empty="${bucket}"]`);
+      if (empty) empty.hidden = own.length > 0;
+    });
+
+    (['mensual', 'unico', 'anual', 'inicial', 'ahorro'] as const).forEach((k) =>
+      $$(`[data-total="${k}"]`).forEach((el) => (el.textContent = clp(t[k]))),
+    );
+    $('[data-total="pauta"]').textContent = usd(t.pauta);
+    $('[data-block="anual"]').hidden = t.anual === 0;
+    $('[data-block="pauta"]').hidden = t.pauta === 0;
+
+    const extra = [t.unico && `${clp(t.unico)} pago único`, t.anual && `${clp(t.anual)} /año`].filter(Boolean);
+    $('#bar-extra').hidden = extra.length === 0;
+    $('#bar-extra').textContent = '+ ' + extra.join(' + ');
+
+    $<HTMLAnchorElement>('#cta-whatsapp').href = `https://wa.me/56983306813?text=${encodeURIComponent(whatsappText(rows, t))}`;
+    $('#anuncio').textContent = `Mensualidad ${clp(t.mensual)}, pago único ${clp(t.unico)}, anual ${clp(t.anual)}`;
+  }
+
+  function toggle(id: string) {
+    if (quantities.has(id)) {
+      quantities.delete(id);
+    } else {
+      const { group } = catalog.get(id)!;
+      if (group.mode === 'single') group.items.forEach((i) => quantities.delete(i.id));
+      quantities.set(id, 1);
+    }
+  }
+
+  $('#catalogo').addEventListener('click', (e) => {
+    const btn = (e.target as Element).closest<HTMLButtonElement>('button');
+    if (!btn) return;
+    const { select, inc, dec, billing } = btn.dataset;
+    if (select) toggle(select);
+    if (inc) quantities.set(inc, Math.min((quantities.get(inc) ?? 0) + 1, 20));
+    if (dec) {
+      const next = (quantities.get(dec) ?? 0) - 1;
+      next > 0 ? quantities.set(dec, next) : quantities.delete(dec);
+    }
+    if (billing) {
+      const id = btn.dataset.for!;
+      billing === 'anual' ? annual.add(id) : annual.delete(id);
+      quantities.set(id, 1); // elegir la forma de cobro también agrega el servicio
+    }
+    render();
+  });
+
+  // Mobile: abrir / cerrar el detalle
+  const panel = $('#resumen');
+  const panelToggle = $('#resumen-toggle');
+  function setOpen(open: boolean) {
+    panel.dataset.open = String(open);
+    panelToggle.setAttribute('aria-expanded', String(open));
+    $('#resumen-fondo').classList.toggle('hidden', !open);
+    document.body.classList.toggle('max-lg:overflow-hidden', open);
+  }
+  panelToggle.addEventListener('click', () => setOpen(panel.dataset.open !== 'true'));
+  $('#resumen-fondo').addEventListener('click', () => setOpen(false));
+  document.addEventListener('keydown', (e) => e.key === 'Escape' && setOpen(false));
+
+  panel.addEventListener('click', (e) => {
+    const id = (e.target as Element).closest<HTMLElement>('[data-remove]')?.dataset.remove;
+    if (!id) return;
+    quantities.delete(id);
+    render();
+  });
+
+  // GA4
+  const track = (nombre: string) => (window as any).gtag?.('event', 'click_cta_planes', { nombre_boton: nombre });
+  $('#cta-whatsapp').addEventListener('click', () => track('whatsapp'));
+  $('#cta-reunion').addEventListener('click', () => track('agendar_reunion'));
+
+  render();
+</script>

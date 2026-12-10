@@ -5,6 +5,10 @@ const nav = [
   { label: 'Comparación', href: '#comparacion' },
   { label: 'Servicios', href: '#servicios' },
 ];
+
+// Fuera de la home, los anclas deben apuntar a "/#seccion"
+const isHome = Astro.url.pathname === '/';
+const base = isHome ? '' : '/';
 ---
 
 <header
@@ -12,7 +16,7 @@ const nav = [
   class="sticky top-0 z-40 border-b border-primary/10 bg-background transition-colors duration-300"
 >
   <div class="container-tight flex h-16 items-center justify-between">
-    <a href="#top" class="group flex items-center">
+    <a href={isHome ? '#top' : '/'} class="group flex items-center">
       <img src="/Logo.png" alt="Matías Laporta" class="h-10 w-auto transition group-hover:scale-105" />
     </a>
 
@@ -20,7 +24,7 @@ const nav = [
     <nav aria-label="Principal" class="hidden md:flex items-center gap-8">
       {nav.map((item) => (
         <a
-          href={item.href}
+          href={`${base}${item.href}`}
           class="text-sm font-medium text-dark transition-colors hover:text-accent"
         >
           {item.label}
@@ -65,7 +69,7 @@ const nav = [
     <nav aria-label="Principal móvil" class="flex flex-col">
       {nav.map((item) => (
         <a
-          href={item.href}
+          href={`${base}${item.href}`}
           class="block rounded-md px-3 py-3 text-base font-medium text-dark transition-colors hover:bg-gray-100 hover:text-accent"
         >
           {item.label}

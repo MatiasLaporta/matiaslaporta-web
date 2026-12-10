@@ -6,7 +6,7 @@ const year = new Date().getFullYear();
   <div class="container-tight">
     <div class="reveal grid gap-8 sm:grid-cols-[1.5fr_1fr] sm:items-start">
       <div>
-        <a href="#top" class="inline-block">
+        <a href={Astro.url.pathname === '/' ? '#top' : '/'} class="inline-block">
           <img src="/Logo.png" alt="Matías Laporta" class="h-12 w-auto" />
         </a>
         <p class="mt-4 max-w-sm text-sm leading-relaxed text-dark/70">
