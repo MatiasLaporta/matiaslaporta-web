@@ -18,6 +18,14 @@ export interface Group {
   /** single: máximo 1 · multi: activar/desactivar · counter: cantidad +/- */
   mode: 'single' | 'multi' | 'counter';
   period: 'mensual' | 'unico';
+  /** Nota visible bajo el título del grupo. */
+  note?: string;
+  /** Texto que antecede al nombre del plan en el resumen (por defecto, el título del grupo). */
+  prefix?: string;
+  /** El nombre del ítem ya se entiende solo: no se antepone el título del grupo. */
+  bare?: boolean;
+  /** Descuento automático si se eligen `min` o más ítems del grupo (solo grupos mensuales). */
+  packDiscount?: { min: number; pct: number };
   items: Item[];
 }
 
@@ -102,6 +110,7 @@ export const sections: Section[] = [
       {
         id: 'desarrollo',
         title: 'Desarrollo Web',
+        bare: true,
         mode: 'single',
         period: 'unico',
         items: [
@@ -121,6 +130,17 @@ export const sections: Section[] = [
           { id: 'mantencion-ecommerce', name: 'Mantención Ecommerce', price: 60000, yearly: 600000 },
         ],
       },
+      {
+        id: 'seo',
+        title: 'Posicionamiento Orgánico e IA: SEO + AEO/GEO/LLMO',
+        bare: true,
+        mode: 'single',
+        period: 'unico',
+        items: [
+          { id: 'seo-analisis', name: 'Análisis SEO y AEO/GEO/LLMO', price: 120000, desc: 'Auditoría técnica web, arquitectura de contenidos, datos estructurados (Schema), citabilidad en IA (ChatGPT, Gemini, Perplexity) y hoja de ruta priorizada.' },
+          { id: 'seo-correccion', name: 'Análisis y Corrección SEO y AEO/GEO/LLMO', price: 260000, desc: 'Diagnóstico completo + implementación directa en el sitio (metadatos, Schema JSON-LD, llms.txt, velocidad, enlazado interno y optimización on-page).' },
+        ],
+      },
     ],
   },
   {
@@ -138,6 +158,18 @@ export const sections: Section[] = [
           { id: 'rrss-starter', name: 'Starter', price: 220000, desc: '1 Reel semanal (edición, script y caption multiplataforma IG, FB y TikTok).' },
           { id: 'rrss-growth', name: 'Growth', price: 310000, desc: '1 Reel semanal (IG, FB, TikTok) + 1 Post semanal (edición y caption para IG y FB).' },
           { id: 'rrss-pro', name: 'Pro', price: 440000, desc: '2 Reels semanales (IG, FB, TikTok) + 1 Post semanal (edición y caption para IG y FB).' },
+        ],
+      },
+      {
+        id: 'linkedin',
+        title: 'Crecimiento en LinkedIn',
+        note: 'Enfocado en copywriting estratégico y diseño. No incluye grabación presencial ni gestión de inbox.',
+        mode: 'single',
+        period: 'mensual',
+        items: [
+          { id: 'linkedin-starter', name: 'Starter', price: 160000, desc: '1 perfil (personal o empresa), 2 publicaciones semanales (8/mes: texto o imagen simple).' },
+          { id: 'linkedin-growth', name: 'Growth', price: 290000, desc: '2 perfiles (1 personal + 1 empresa), 2 publicaciones semanales c/u (16/mes: texto/imagen simple y máx. 1 carrusel o PDF semanal por perfil).' },
+          { id: 'linkedin-pro', name: 'Pro', price: 420000, desc: '2 perfiles (1 personal + 1 empresa), 3 publicaciones semanales c/u (24/mes: texto/imagen, máx. 1 carrusel/PDF semanal y máx. 1 video corto semanal editado sobre material del cliente).' },
         ],
       },
     ],
@@ -178,11 +210,59 @@ export const sections: Section[] = [
       {
         id: 'crm',
         title: 'Implementación de CRM (GHL / Hapee / Whitelabel GHL)',
+        prefix: 'CRM',
         mode: 'single',
         period: 'unico',
         items: [
           { id: 'crm-basico', name: 'Setup Básico', price: 315000, desc: 'Pipelines, contactos, calendarios y conexión de canales.' },
           { id: 'crm-full', name: 'Setup Full Funnel', price: 550000, desc: 'Pipelines + embudos + automatizaciones de seguimiento + capacitación.' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'estrategia',
+    label: 'Estrategia',
+    title: 'Estrategia e Inteligencia Competitiva',
+    groups: [
+      {
+        id: 'radiografia',
+        title: 'Diagnóstico Rápido de Competencia',
+        bare: true,
+        mode: 'multi',
+        period: 'unico',
+        items: [
+          { id: 'radiografia-express', name: 'Radiografía Express de Competencia (hasta 10 competidores)', price: 135000, desc: 'Informe ejecutivo en PDF (1 a 3 páginas) entregado a los 30 días tras un ciclo de observación. Incluye posicionamiento web actual, ofertas principales, actividad visible en bibliotecas públicas de Ads y oportunidades accionables de corto plazo.' },
+        ],
+      },
+      {
+        id: 'inteligencia',
+        title: 'Inteligencia Competitiva Mensual (Versión Premium por Categoría)',
+        note: 'Informes mensuales profundos y detallados (máx. 5 competidores por categoría) respaldados por software especializado de espionaje publicitario y SEO/GEO. Si eliges 2 o más categorías mensuales, se aplica un 15% de descuento automático en este bloque.',
+        bare: true,
+        mode: 'multi',
+        period: 'mensual',
+        packDiscount: { min: 2, pct: 15 },
+        items: [
+          { id: 'intel-rrss', name: 'Monitoreo Redes Sociales (Orgánico)', price: 260000, desc: 'Informe mensual completo de benchmarking: engagement real, formatos ganadores, horarios, pilares de contenido y evolución.' },
+          { id: 'intel-meta', name: 'Monitoreo Meta Ads (IG / FB)', price: 280000, desc: 'Reporte profundo de creativos ganadores, tiempo de actividad de anuncios, desglose de hooks, copies y embudos.' },
+          { id: 'intel-linkedin', name: 'Monitoreo LinkedIn Ads', price: 280000, desc: 'Inteligencia B2B mensual: formatos patrocinados, ofertas de generación de demanda y cambios de posicionamiento corporativo.' },
+          { id: 'intel-tiktok', name: 'Monitoreo TikTok Ads', price: 320000, desc: 'Detección de anuncios escalando, métricas estimadas de rendimiento, audios/hooks virales y productos/ofertas en tendencia.' },
+          { id: 'intel-google', name: 'Monitoreo Google Ads', price: 320000, desc: 'Palabras clave pujadas, variaciones de anuncios de búsqueda/shopping, landing pages de destino y estimación de actividad.' },
+          { id: 'intel-web', name: 'Monitoreo Web (SEO, AEO, GEO, LLMO)', price: 340000, desc: 'Informe técnico completo: evolución de tráfico orgánico, keywords ganadas/perdidas, backlinks, brechas de contenido y citabilidad en motores de IA.' },
+        ],
+      },
+      {
+        id: 'consultoria',
+        title: 'Planes Estratégicos y Consultoría',
+        bare: true,
+        mode: 'multi',
+        period: 'unico',
+        items: [
+          { id: 'grilla-mensual', name: 'Grilla Mensual para 1 Red Social', price: 95000, desc: 'Calendario de 30 días con ideas, estructura de contenido, hooks y copies listos para ejecutar.' },
+          { id: 'estrategia-linkedin', name: 'Estrategia de Prospección por LinkedIn', price: 180000, desc: 'Optimización de perfil (checklist), definición de ICP, filtros de búsqueda, secuencia de mensajes en frío y guion de cierre.' },
+          { id: 'blueprint-ads', name: 'Estrategia para Ads (Paid Media Blueprint)', price: 150000, desc: 'Diagnóstico de canales ideales, qué productos/ofertas promocionar, estructura de embudo y presupuesto mínimo según retorno esperado.' },
+          { id: 'consultoria-1a1', name: 'Consultoría 1 a 1 (Marketing, Comunicaciones y Automatizaciones)', price: 45000, desc: 'Sesión de 45 minutos de diagnóstico, destrabe técnico/comercial o revisión de arquitectura + grabación de la reunión.' },
         ],
       },
     ],

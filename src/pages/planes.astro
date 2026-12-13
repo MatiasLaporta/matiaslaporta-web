@@ -13,6 +13,17 @@ const check =
 const stepper =
   'flex h-11 w-11 items-center justify-center rounded-full border border-tertiary text-xl text-background transition hover:border-accent hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-30';
 
+const gridCols = (g: (typeof sections)[number]['groups'][number]) => {
+  const n = g.items.length;
+  const long = g.items.some((i) => (i.desc?.length ?? 0) > 80);
+  return [
+    'grid gap-3',
+    n > 1 && 'sm:grid-cols-2',
+    (n === 3 || n >= 5) && 'xl:grid-cols-3',
+    n === 4 && !long && 'xl:grid-cols-4',
+  ];
+};
+
 const hint = { single: 'Elige 1', multi: 'Suma los que necesites', counter: 'Elige la cantidad' };
 ---
 
@@ -77,7 +88,11 @@ const hint = { single: 'Elige 1', multi: 'Suma los que necesites', counter: 'Eli
                   </div>
                 )}
 
-                <div class:list={['grid gap-3', group.items.length > 1 && 'sm:grid-cols-2', group.items.length === 3 && 'xl:grid-cols-3', group.items.length === 4 && 'xl:grid-cols-4']}>
+                {group.note && (
+                  <p class="mb-3 rounded-xl border border-accent/40 bg-accent/10 px-4 py-3 text-sm text-background/90">{group.note}</p>
+                )}
+
+                <div class:list={gridCols(group)}>
                   {group.items.map((item) => (
                     <article class:list={[card, 'flex flex-col']} data-card={item.id} data-selected="false">
                       {group.mode === 'counter' ? (
@@ -141,6 +156,9 @@ const hint = { single: 'Elige 1', multi: 'Suma los que necesites', counter: 'Eli
                     </article>
                   ))}
                 </div>
+                {group.packDiscount && (
+                  <p class="mt-3 rounded-xl border border-tertiary px-4 py-2 text-sm text-background/80 data-[active=true]:border-accent data-[active=true]:bg-accent/10 data-[active=true]:font-semibold data-[active=true]:text-accent" data-pack={group.id} data-active="false"></p>
+                )}
               </div>
             ))}
           </section>
@@ -176,6 +194,10 @@ const hint = { single: 'Elige 1', multi: 'Suma los que necesites', counter: 'Eli
               <h3 class="text-xs font-semibold uppercase tracking-wider text-accent">1. Inversión mensual</h3>
               <ul class="mt-2 space-y-1" data-list="mensual"></ul>
               <p class="mt-2 text-sm text-background/50" data-empty="mensual">Sin servicios mensuales.</p>
+              <p class="mt-2 flex items-center justify-between gap-2 rounded-lg border border-accent/50 bg-accent/10 px-3 py-2 text-xs font-semibold text-accent [&[hidden]]:hidden" data-block="descuento" hidden>
+                <span data-label="descuento">Descuento Pack Inteligencia (-15%)</span>
+                <span data-total="descuento" class="tabular-nums">-$0</span>
+              </p>
               <p class="mt-3 flex flex-wrap items-baseline justify-between gap-2 border-t border-tertiary pt-3">
                 <span class="text-sm">Subtotal mensualidad</span>
                 <span class="font-display text-xl font-bold text-secondary"><span data-total="mensual">$0</span> <span class="text-xs font-medium">CLP / mes</span></span>
@@ -222,6 +244,9 @@ const hint = { single: 'Elige 1', multi: 'Suma los que necesites', counter: 'Eli
             <a id="cta-whatsapp" href="https://wa.me/56983306813" target="_blank" rel="noopener noreferrer" class="flex w-full items-center justify-center rounded-full bg-secondary px-5 py-3 text-sm font-semibold text-dark transition hover:-translate-y-0.5 hover:shadow-glow">
               Enviar mi cotización por WhatsApp
             </a>
+            <button id="cta-copiar" type="button" class="flex w-full items-center justify-center rounded-full border border-tertiary px-5 py-2.5 text-sm font-semibold text-background transition hover:border-accent hover:text-accent">
+              Copiar resumen
+            </button>
             <a id="cta-reunion" href="https://calendar.app.google/2yt17PjZkAg5CcDE9" target="_blank" rel="noopener noreferrer" class="flex w-full items-center justify-center rounded-full border border-accent px-5 py-2.5 text-sm font-semibold text-accent transition hover:bg-accent/10">
               Agendar reunión
             </a>
@@ -250,8 +275,8 @@ const hint = { single: 'Elige 1', multi: 'Suma los que necesites', counter: 'Eli
     s.groups.forEach((group) =>
       group.items.forEach((item) => {
         // Los nombres cortos (Starter, Pro…) necesitan la categoría para entenderse en el resumen
-        const prefixed = group.mode === 'single' && !['desarrollo', 'crm'].includes(group.id);
-        const label = prefixed ? `${group.title.replace(/ \(.*\)/, '')}: ${item.name}` : group.id === 'crm' ? `CRM: ${item.name}` : item.name;
+        const prefix = group.prefix ?? (group.mode === 'single' && !group.bare ? group.title.replace(/ \(.*\)/, '') : '');
+        const label = prefix ? `${prefix}: ${item.name}` : item.name;
         catalog.set(item.id, { item, group, label });
       }),
     ),
@@ -263,6 +288,27 @@ const hint = { single: 'Elige 1', multi: 'Suma los que necesites', counter: 'Eli
   const $ = <T extends Element = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
   const $$ = (sel: string) => document.querySelectorAll<HTMLElement>(sel);
 
+  const STORAGE_KEY = 'planes-v1';
+
+  function save() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ q: [...quantities], a: [...annual] }));
+    } catch {}
+  }
+
+  function restore() {
+    try {
+      const data = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
+      if (!data) return;
+      for (const [id, qty] of data.q ?? []) {
+        const entry = catalog.get(id);
+        if (!entry || !Number.isInteger(qty) || qty < 1 || qty > 20) continue;
+        quantities.set(id, entry.group.mode === 'counter' ? qty : 1);
+      }
+      for (const id of data.a ?? []) if (catalog.get(id)?.item.yearly && quantities.has(id)) annual.add(id);
+    } catch {}
+  }
+
   function lines() {
     // Recorre el catálogo (no la selección) para que el resumen mantenga un orden estable
     return [...catalog.values()]
@@ -271,16 +317,28 @@ const hint = { single: 'Elige 1', multi: 'Suma los que necesites', counter: 'Eli
         const qty = quantities.get(item.id)!;
         const bucket: Bucket = annual.has(item.id) ? 'anual' : group.period;
         const unit = bucket === 'anual' ? item.yearly! : item.price;
-        return { item, bucket, qty, label: qty > 1 ? `${qty}× ${label}` : label, amount: unit * qty };
+        return { item, group, bucket, qty, label: qty > 1 ? `${qty}× ${label}` : label, amount: unit * qty };
       });
   }
 
   function totals(rows: ReturnType<typeof lines>) {
     const sum = (b: Bucket) => rows.filter((r) => r.bucket === b).reduce((a, r) => a + r.amount, 0);
-    const mensual = sum('mensual');
+    // Descuento por pack: 2+ módulos mensuales del mismo grupo con `packDiscount`
+    let descuento = 0;
+    let descuentoPct = 0;
+    new Set(rows.map((r) => r.group)).forEach((g) => {
+      if (!g.packDiscount) return;
+      const own = rows.filter((r) => r.group === g && r.bucket === 'mensual');
+      if (own.length < g.packDiscount.min) return;
+      descuento += Math.round((own.reduce((a, r) => a + r.amount, 0) * g.packDiscount.pct) / 100);
+      descuentoPct = g.packDiscount.pct;
+    });
+    const mensual = sum('mensual') - descuento;
     const unico = sum('unico');
     const anual = sum('anual');
     return {
+      descuento,
+      descuentoPct,
       mensual,
       unico,
       anual,
@@ -290,20 +348,27 @@ const hint = { single: 'Elige 1', multi: 'Suma los que necesites', counter: 'Eli
     };
   }
 
-  function whatsappText(rows: ReturnType<typeof lines>, t: ReturnType<typeof totals>) {
-    if (!rows.length) return 'Hola Matías, quiero cotizar un plan para mi negocio.';
-    const block = (title: string, b: Bucket, total: string) => {
-      const own = rows.filter((r) => r.bucket === b);
-      return own.length ? `\n\n*${title}*\n${own.map((r) => `• ${r.label}: ${clp(r.amount)}`).join('\n')}\nSubtotal: ${total}` : '';
+  // Orden: Inversión Mensual → Cobro Anual → Pago Único. `bold` solo para WhatsApp (*negrita*).
+  function summaryText(rows: ReturnType<typeof lines>, t: ReturnType<typeof totals>, bold: boolean) {
+    const b = (x: string) => (bold ? `*${x}*` : x);
+    const block = (title: string, bucket: Bucket, total: string, extra = '') => {
+      const own = rows.filter((r) => r.bucket === bucket);
+      if (!own.length) return '';
+      const items = own.map((r) => `• ${r.label}: ${clp(r.amount)}`).join('\n');
+      return `\n\n${b(title)}\n${items}${extra}\nSubtotal: ${total}`;
     };
     return (
       'Hola Matías, armé este presupuesto en tu web:' +
-      block('Mensual', 'mensual', `${clp(t.mensual)} /mes`) +
-      block('Pago único', 'unico', clp(t.unico)) +
-      block('Anual', 'anual', `${clp(t.anual)} /año`) +
+      block('Inversión mensual', 'mensual', `${clp(t.mensual)} /mes`, t.descuento ? `\nDescuento Pack Inteligencia (-${t.descuentoPct}%): -${clp(t.descuento)}` : '') +
+      block('Cobro anual', 'anual', `${clp(t.anual)} /año`, t.ahorro ? `\nAhorras ${clp(t.ahorro)} (2 meses gratis)` : '') +
+      block('Total pago único', 'unico', clp(t.unico)) +
       `\n\nPrimer pago estimado: ${clp(t.inicial)} + IVA` +
       (t.pauta ? `\nPauta mínima recomendada (aparte): ${usd(t.pauta)} /mes` : '')
     );
+  }
+
+  function whatsappText(rows: ReturnType<typeof lines>, t: ReturnType<typeof totals>) {
+    return rows.length ? summaryText(rows, t, true) : 'Hola Matías, quiero cotizar un plan para mi negocio.';
   }
 
   function render() {
@@ -358,6 +423,25 @@ const hint = { single: 'Elige 1', multi: 'Suma los que necesites', counter: 'Eli
     (['mensual', 'unico', 'anual', 'inicial', 'ahorro'] as const).forEach((k) =>
       $$(`[data-total="${k}"]`).forEach((el) => (el.textContent = clp(t[k]))),
     );
+    $('[data-block="descuento"]').hidden = t.descuento === 0;
+    $('[data-total="descuento"]').textContent = '-' + clp(t.descuento);
+    $('[data-label="descuento"]').textContent = `Descuento Pack Inteligencia (-${t.descuentoPct}%)`;
+
+    // Mensaje de apoyo bajo cada grupo con descuento por pack
+    sections.forEach((s) =>
+      s.groups.forEach((g) => {
+        if (!g.packDiscount) return;
+        const el = document.querySelector<HTMLElement>(`[data-pack="${g.id}"]`)!;
+        const n = rows.filter((r) => r.group === g && r.bucket === 'mensual').length;
+        const active = n >= g.packDiscount.min;
+        el.dataset.active = String(active);
+        el.textContent = active
+          ? `Descuento pack activo: ${g.packDiscount.pct}% menos (-${clp(t.descuento)}/mes)`
+          : n === 0
+            ? `Elige ${g.packDiscount.min} o más categorías y ahorras ${g.packDiscount.pct}%.`
+            : `Suma ${g.packDiscount.min - n} categoría más y ahorras ${g.packDiscount.pct}%.`;
+      }),
+    );
     $('[data-total="pauta"]').textContent = usd(t.pauta);
     $('[data-block="anual"]').hidden = t.anual === 0;
     $('[data-block="pauta"]').hidden = t.pauta === 0;
@@ -367,6 +451,7 @@ const hint = { single: 'Elige 1', multi: 'Suma los que necesites', counter: 'Eli
     $('#bar-extra').textContent = '+ ' + extra.join(' + ');
 
     $<HTMLAnchorElement>('#cta-whatsapp').href = `https://wa.me/56983306813?text=${encodeURIComponent(whatsappText(rows, t))}`;
+    save();
     $('#anuncio').textContent = `Mensualidad ${clp(t.mensual)}, pago único ${clp(t.unico)}, anual ${clp(t.anual)}`;
   }
 
@@ -423,5 +508,20 @@ const hint = { single: 'Elige 1', multi: 'Suma los que necesites', counter: 'Eli
   $('#cta-whatsapp').addEventListener('click', () => track('whatsapp'));
   $('#cta-reunion').addEventListener('click', () => track('agendar_reunion'));
 
+  $('#cta-copiar').addEventListener('click', async (e) => {
+    const btn = e.currentTarget as HTMLButtonElement;
+    const rows = lines();
+    const text = rows.length ? summaryText(rows, totals(rows), false) : 'Aún no has elegido servicios.';
+    try {
+      await navigator.clipboard.writeText(text);
+      btn.textContent = '¡Resumen copiado!';
+    } catch {
+      btn.textContent = 'No se pudo copiar';
+    }
+    track('copiar_resumen');
+    setTimeout(() => (btn.textContent = 'Copiar resumen'), 2000);
+  });
+
+  restore();
   render();
 </script>
