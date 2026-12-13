@@ -120,9 +120,9 @@ export const sections: Section[] = [
         mode: 'single',
         period: 'unico',
         items: [
-          { id: 'web-landing', name: 'Landing Page de Conversión', price: 150000 },
-          { id: 'web-corporativo', name: 'Sitio Web Corporativo', price: 320000 },
-          { id: 'web-ecommerce', name: 'Ecommerce (Shopify o WooCommerce)', price: 550000, desc: 'Máximo 25 SKU.' },
+          { id: 'web-landing', name: 'Landing Page de Conversión', price: 150000, conflicts: ['mantencion-ecommerce'] },
+          { id: 'web-corporativo', name: 'Sitio Web Corporativo', price: 320000, conflicts: ['mantencion-ecommerce'] },
+          { id: 'web-ecommerce', name: 'Ecommerce (Shopify o WooCommerce)', price: 550000, desc: 'Máximo 25 SKU. Para cantidades superiores, se cotizan según volumen.', conflicts: ['hosting-web', 'mantencion-web'] },
         ],
       },
       {
@@ -131,9 +131,9 @@ export const sections: Section[] = [
         mode: 'multi',
         period: 'mensual',
         items: [
-          { id: 'hosting-web', name: 'Hosting Web / Landing', price: 5000, yearly: 50000, conflicts: ['mantencion-web', 'mantencion-ecommerce'] },
-          { id: 'mantencion-web', name: 'Mantención Sitio Web / Landing', price: 25000, yearly: 250000, desc: 'Incluye hosting.', conflicts: ['hosting-web', 'mantencion-ecommerce'] },
-          { id: 'mantencion-ecommerce', name: 'Mantención Ecommerce', price: 60000, yearly: 600000, conflicts: ['hosting-web', 'mantencion-web'] },
+          { id: 'hosting-web', name: 'Hosting Web / Landing', price: 5000, yearly: 50000, conflicts: ['mantencion-web', 'mantencion-ecommerce', 'web-ecommerce'] },
+          { id: 'mantencion-web', name: 'Mantención Sitio Web / Landing', price: 25000, yearly: 250000, desc: 'Incluye hosting.', conflicts: ['hosting-web', 'mantencion-ecommerce', 'web-ecommerce'] },
+          { id: 'mantencion-ecommerce', name: 'Mantención Ecommerce', price: 60000, yearly: 600000, conflicts: ['hosting-web', 'mantencion-web', 'web-landing', 'web-corporativo'] },
         ],
       },
       {
