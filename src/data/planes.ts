@@ -1,5 +1,5 @@
 // Catálogo de /planes. Única fuente de precios: la usan tanto el HTML como la calculadora.
-// Todos los valores en CLP netos; `pauta` es la inversión publicitaria mínima en USD.
+// Todos los valores en CLP brutos; `pauta` es la inversión publicitaria mínima en USD.
 
 export interface Item {
   id: string;
@@ -10,6 +10,14 @@ export interface Item {
   /** Si existe, el ítem permite elegir cobro Mensual (price) o Anual (yearly). */
   yearly?: number;
   pauta?: number;
+  /** Sobrescribe el cobro del grupo (p. ej. un ítem mensual dentro de un grupo de pagos únicos). */
+  period?: 'mensual' | 'unico';
+  /** Sobrescribe el modo del grupo: cantidad +/-. */
+  counter?: boolean;
+  /** Texto bajo el precio de un contador (por defecto "Pago único"). */
+  unitLabel?: string;
+  /** Ítems incompatibles: si uno está elegido, este se desactiva (y viceversa, declarado en ambos). */
+  conflicts?: string[];
 }
 
 export interface Group {
@@ -24,8 +32,6 @@ export interface Group {
   prefix?: string;
   /** El nombre del ítem ya se entiende solo: no se antepone el título del grupo. */
   bare?: boolean;
-  /** Descuento automático si se eligen `min` o más ítems del grupo (solo grupos mensuales). */
-  packDiscount?: { min: number; pct: number };
   items: Item[];
 }
 
@@ -51,7 +57,7 @@ export const sections: Section[] = [
         period: 'mensual',
         items: [
           { id: 'google-starter', name: 'Starter', price: 120000, pauta: 100, desc: '1 campaña Search.' },
-          { id: 'google-grow', name: 'Grow', price: 210000, pauta: 300, desc: '1 Search + 1 Demand Gen (Display + YouTube).' },
+          { id: 'google-grow', name: 'Growth', price: 220000, pauta: 300, desc: '1 Search + 1 Demand Gen (Display + YouTube).' },
           { id: 'google-pro', name: 'Pro', price: 320000, pauta: 600, desc: '1-2 Search + 1-2 Demand Gen.' },
           { id: 'google-scale', name: 'Scale', price: 450000, pauta: 900, desc: '2 Search + 2 Demand Gen.' },
         ],
@@ -62,8 +68,8 @@ export const sections: Section[] = [
         mode: 'single',
         period: 'mensual',
         items: [
-          { id: 'meta-starter', name: 'Starter', price: 110000, pauta: 100, desc: '1 campaña.' },
-          { id: 'meta-growth', name: 'Growth', price: 195000, pauta: 300, desc: '1 campaña + 1 remarketing.' },
+          { id: 'meta-starter', name: 'Starter', price: 120000, pauta: 100, desc: '1 campaña.' },
+          { id: 'meta-growth', name: 'Growth', price: 200000, pauta: 300, desc: '1 campaña + 1 remarketing.' },
           { id: 'meta-pro', name: 'Pro', price: 300000, pauta: 600, desc: '1-2 campañas + 1-2 remarketing.' },
           { id: 'meta-scale', name: 'Scale', price: 430000, pauta: 900, desc: '2 campañas + 2 remarketing.' },
         ],
@@ -74,7 +80,7 @@ export const sections: Section[] = [
         mode: 'single',
         period: 'mensual',
         items: [
-          { id: 'tiktok-basic', name: 'Basic', price: 175000, pauta: 600, desc: '1 campaña.' },
+          { id: 'tiktok-basic', name: 'Basic', price: 180000, pauta: 600, desc: '1 campaña.' },
           { id: 'tiktok-esencial', name: 'Esencial', price: 320000, pauta: 900, desc: '1 campaña + 1 remarketing.' },
           { id: 'tiktok-enterprise', name: 'Enterprise', price: 480000, pauta: 1500, desc: '2 campañas + 2 remarketing.' },
         ],
@@ -96,16 +102,16 @@ export const sections: Section[] = [
         mode: 'counter',
         period: 'unico',
         items: [
-          { id: 'edicion-estaticas', name: 'Pack 4 Piezas Estáticas / Carruseles', price: 50000, desc: 'Adaptación y diseño sobre material base.' },
-          { id: 'edicion-videos', name: 'Pack 4 Videos Cortos / Ads', price: 85000, desc: 'Edición dinámica, cortes y subtítulos sobre material grabado por el cliente.' },
+          { id: 'edicion-estaticas', name: 'Pack 4 Piezas Estáticas / Carruseles', price: 75000, desc: 'Adaptación y diseño sobre material base.' },
+          { id: 'edicion-videos', name: 'Pack 4 Videos Cortos / Ads', price: 130000, desc: 'Edición dinámica, cortes y subtítulos sobre material grabado por el cliente.' },
         ],
       },
     ],
   },
   {
     id: 'web',
-    label: 'Web y Ecommerce',
-    title: 'Sitios Web y Ecommerce',
+    label: 'Ecommerce y Web',
+    title: 'Ecommerce y Web',
     groups: [
       {
         id: 'desarrollo',
@@ -114,9 +120,9 @@ export const sections: Section[] = [
         mode: 'single',
         period: 'unico',
         items: [
-          { id: 'web-landing', name: 'Landing Page de Conversión', price: 145000 },
-          { id: 'web-corporativo', name: 'Sitio Web Corporativo', price: 245000 },
-          { id: 'web-ecommerce', name: 'Ecommerce (Shopify o WooCommerce)', price: 550000 },
+          { id: 'web-landing', name: 'Landing Page de Conversión', price: 150000 },
+          { id: 'web-corporativo', name: 'Sitio Web Corporativo', price: 320000 },
+          { id: 'web-ecommerce', name: 'Ecommerce (Shopify o WooCommerce)', price: 550000, desc: 'Máximo 25 SKU.' },
         ],
       },
       {
@@ -125,9 +131,9 @@ export const sections: Section[] = [
         mode: 'multi',
         period: 'mensual',
         items: [
-          { id: 'hosting-web', name: 'Hosting Web / Landing', price: 5000, yearly: 50000 },
-          { id: 'mantencion-web', name: 'Mantención Sitio Web / Landing', price: 25000, yearly: 250000 },
-          { id: 'mantencion-ecommerce', name: 'Mantención Ecommerce', price: 60000, yearly: 600000 },
+          { id: 'hosting-web', name: 'Hosting Web / Landing', price: 5000, yearly: 50000, conflicts: ['mantencion-web', 'mantencion-ecommerce'] },
+          { id: 'mantencion-web', name: 'Mantención Sitio Web / Landing', price: 25000, yearly: 250000, desc: 'Incluye hosting.', conflicts: ['hosting-web', 'mantencion-ecommerce'] },
+          { id: 'mantencion-ecommerce', name: 'Mantención Ecommerce', price: 60000, yearly: 600000, conflicts: ['hosting-web', 'mantencion-web'] },
         ],
       },
       {
@@ -137,8 +143,8 @@ export const sections: Section[] = [
         mode: 'single',
         period: 'unico',
         items: [
-          { id: 'seo-analisis', name: 'Análisis SEO y AEO/GEO/LLMO', price: 120000, desc: 'Auditoría técnica web, arquitectura de contenidos, datos estructurados (Schema), citabilidad en IA (ChatGPT, Gemini, Perplexity) y hoja de ruta priorizada.' },
-          { id: 'seo-correccion', name: 'Análisis y Corrección SEO y AEO/GEO/LLMO', price: 260000, desc: 'Diagnóstico completo + implementación directa en el sitio (metadatos, Schema JSON-LD, llms.txt, velocidad, enlazado interno y optimización on-page).' },
+          { id: 'seo-analisis', name: 'Análisis SEO y AEO/GEO/LLMO', price: 150000, desc: 'Auditoría técnica web, arquitectura de contenidos, datos estructurados (Schema), citabilidad en IA (ChatGPT, Gemini, Perplexity) y hoja de ruta priorizada.' },
+          { id: 'seo-correccion', name: 'Análisis y Corrección SEO y AEO/GEO/LLMO', price: 300000, desc: 'Diagnóstico completo + implementación directa en el sitio (metadatos, Schema JSON-LD, llms.txt, velocidad, enlazado interno y optimización on-page).' },
         ],
       },
     ],
@@ -163,7 +169,6 @@ export const sections: Section[] = [
       {
         id: 'linkedin',
         title: 'Crecimiento en LinkedIn',
-        note: 'Enfocado en copywriting estratégico y diseño. No incluye grabación presencial ni gestión de inbox.',
         mode: 'single',
         period: 'mensual',
         items: [
@@ -185,7 +190,7 @@ export const sections: Section[] = [
         mode: 'multi',
         period: 'unico',
         items: [
-          { id: 'agente-config', name: 'Configuración Agente de IA', price: 160000, desc: 'Entrenamiento, flujos de atención y calificación de leads.' },
+          { id: 'agente-config', name: 'Configuración Agente de IA', price: 160000, desc: 'Un solo agente de IA: entrenamiento, flujos de atención y calificación de leads. Incluye un mes de observación, soporte y ajustes.' },
         ],
       },
       {
@@ -194,7 +199,7 @@ export const sections: Section[] = [
         mode: 'multi',
         period: 'mensual',
         items: [
-          { id: 'agente-soporte', name: 'Mantención Agente de IA', price: 38000, yearly: 380000, desc: 'Ajustes continuos, mejora de respuestas y soporte técnico.' },
+          { id: 'agente-soporte', name: 'Mantención Agente de IA', price: 40000, yearly: 400000, desc: 'Ajustes continuos, mejora de respuestas y soporte técnico.' },
         ],
       },
       {
@@ -204,7 +209,7 @@ export const sections: Section[] = [
         period: 'unico',
         items: [
           { id: 'flujo-1', name: '1 Flujo Automatizado', price: 100000 },
-          { id: 'flujo-3', name: 'Pack 3 Flujos Automatizados', price: 245000 },
+          { id: 'flujo-3', name: 'Pack 3 Flujos Automatizados', price: 250000 },
         ],
       },
       {
@@ -214,7 +219,7 @@ export const sections: Section[] = [
         mode: 'single',
         period: 'unico',
         items: [
-          { id: 'crm-basico', name: 'Setup Básico', price: 315000, desc: 'Pipelines, contactos, calendarios y conexión de canales.' },
+          { id: 'crm-basico', name: 'Setup Básico', price: 320000, desc: 'Pipelines, contactos, calendarios y conexión de canales.' },
           { id: 'crm-full', name: 'Setup Full Funnel', price: 550000, desc: 'Pipelines + embudos + automatizaciones de seguimiento + capacitación.' },
         ],
       },
@@ -232,24 +237,23 @@ export const sections: Section[] = [
         mode: 'multi',
         period: 'unico',
         items: [
-          { id: 'radiografia-express', name: 'Radiografía Express de Competencia (hasta 10 competidores)', price: 135000, desc: 'Informe ejecutivo en PDF (1 a 3 páginas) entregado a los 30 días tras un ciclo de observación. Incluye posicionamiento web actual, ofertas principales, actividad visible en bibliotecas públicas de Ads y oportunidades accionables de corto plazo.' },
+          { id: 'radiografia-express', name: 'Radiografía Express de Competencia (hasta 10 competidores)', price: 150000, desc: 'Informe ejecutivo en PDF (1 a 3 páginas) entregado a los 30 días tras un ciclo de observación. Incluye posicionamiento web actual, ofertas principales, actividad visible en bibliotecas públicas de Ads y oportunidades accionables de corto plazo.' },
         ],
       },
       {
         id: 'inteligencia',
         title: 'Inteligencia Competitiva Mensual (Versión Premium por Categoría)',
-        note: 'Informes mensuales profundos y detallados (máx. 5 competidores por categoría) respaldados por software especializado de espionaje publicitario y SEO/GEO. Si eliges 2 o más categorías mensuales, se aplica un 15% de descuento automático en este bloque.',
+        note: 'Informes mensuales profundos y detallados (máx. 5 competidores por categoría) respaldados por software especializado de espionaje publicitario y SEO/GEO.',
         bare: true,
         mode: 'multi',
         period: 'mensual',
-        packDiscount: { min: 2, pct: 15 },
         items: [
-          { id: 'intel-rrss', name: 'Monitoreo Redes Sociales (Orgánico)', price: 260000, desc: 'Informe mensual completo de benchmarking: engagement real, formatos ganadores, horarios, pilares de contenido y evolución.' },
-          { id: 'intel-meta', name: 'Monitoreo Meta Ads (IG / FB)', price: 280000, desc: 'Reporte profundo de creativos ganadores, tiempo de actividad de anuncios, desglose de hooks, copies y embudos.' },
-          { id: 'intel-linkedin', name: 'Monitoreo LinkedIn Ads', price: 280000, desc: 'Inteligencia B2B mensual: formatos patrocinados, ofertas de generación de demanda y cambios de posicionamiento corporativo.' },
-          { id: 'intel-tiktok', name: 'Monitoreo TikTok Ads', price: 320000, desc: 'Detección de anuncios escalando, métricas estimadas de rendimiento, audios/hooks virales y productos/ofertas en tendencia.' },
-          { id: 'intel-google', name: 'Monitoreo Google Ads', price: 320000, desc: 'Palabras clave pujadas, variaciones de anuncios de búsqueda/shopping, landing pages de destino y estimación de actividad.' },
-          { id: 'intel-web', name: 'Monitoreo Web (SEO, AEO, GEO, LLMO)', price: 340000, desc: 'Informe técnico completo: evolución de tráfico orgánico, keywords ganadas/perdidas, backlinks, brechas de contenido y citabilidad en motores de IA.' },
+          { id: 'intel-rrss', name: 'Monitoreo Redes Sociales (Orgánico)', price: 320000, desc: 'Informe mensual completo de benchmarking: engagement real, formatos ganadores, horarios, pilares de contenido y evolución.' },
+          { id: 'intel-meta', name: 'Monitoreo Meta Ads (IG / FB)', price: 340000, desc: 'Reporte profundo de creativos ganadores, tiempo de actividad de anuncios, desglose de hooks, copies y embudos.' },
+          { id: 'intel-linkedin', name: 'Monitoreo LinkedIn Ads', price: 340000, desc: 'Inteligencia B2B mensual: formatos patrocinados, ofertas de generación de demanda y cambios de posicionamiento corporativo.' },
+          { id: 'intel-tiktok', name: 'Monitoreo TikTok Ads', price: 380000, desc: 'Detección de anuncios escalando, métricas estimadas de rendimiento, audios/hooks virales y productos/ofertas en tendencia.' },
+          { id: 'intel-google', name: 'Monitoreo Google Ads', price: 380000, desc: 'Palabras clave pujadas, variaciones de anuncios de búsqueda/shopping, landing pages de destino y estimación de actividad.' },
+          { id: 'intel-web', name: 'Monitoreo Web (SEO, AEO, GEO, LLMO)', price: 400000, desc: 'Informe técnico completo: evolución de tráfico orgánico, keywords ganadas/perdidas, backlinks, brechas de contenido y citabilidad en motores de IA.' },
         ],
       },
       {
@@ -259,15 +263,18 @@ export const sections: Section[] = [
         mode: 'multi',
         period: 'unico',
         items: [
-          { id: 'grilla-mensual', name: 'Grilla Mensual para 1 Red Social', price: 95000, desc: 'Calendario de 30 días con ideas, estructura de contenido, hooks y copies listos para ejecutar.' },
-          { id: 'estrategia-linkedin', name: 'Estrategia de Prospección por LinkedIn', price: 180000, desc: 'Optimización de perfil (checklist), definición de ICP, filtros de búsqueda, secuencia de mensajes en frío y guion de cierre.' },
-          { id: 'blueprint-ads', name: 'Estrategia para Ads (Paid Media Blueprint)', price: 150000, desc: 'Diagnóstico de canales ideales, qué productos/ofertas promocionar, estructura de embudo y presupuesto mínimo según retorno esperado.' },
-          { id: 'consultoria-1a1', name: 'Consultoría 1 a 1 (Marketing, Comunicaciones y Automatizaciones)', price: 45000, desc: 'Sesión de 45 minutos de diagnóstico, destrabe técnico/comercial o revisión de arquitectura + grabación de la reunión.' },
+          { id: 'grilla-mensual', name: 'Grilla Mensual para 1 Red Social', price: 100000, period: 'mensual', desc: 'Calendario de 30 días con ideas, estructura de contenido, hooks y copies listos para ejecutar.' },
+          { id: 'estrategia-linkedin', name: 'Estrategia de Prospección por LinkedIn', price: 300000, desc: 'Optimización de perfil (checklist), definición de ICP, filtros de búsqueda, secuencia de mensajes en frío y guion de cierre.' },
+          { id: 'blueprint-ads', name: 'Estrategia para Ads (Paid Media Blueprint)', price: 250000, desc: 'Diagnóstico de canales ideales, qué productos/ofertas promocionar, estructura de embudo y presupuesto mínimo según retorno esperado.' },
+          { id: 'consultoria-1a1', name: 'Consultoría 1 a 1', price: 75000, counter: true, unitLabel: 'por sesión de 45 minutos', desc: 'Marketing, comunicaciones y automatizaciones: diagnóstico, destrabe técnico/comercial o revisión de arquitectura + grabación de la reunión.' },
         ],
       },
     ],
   },
 ];
+
+export const periodOf = (i: Item, g: Group) => i.period ?? g.period;
+export const isCounter = (i: Item, g: Group) => i.counter ?? g.mode === 'counter';
 
 export const clp = (n: number) => '$' + n.toLocaleString('de-DE');
 export const usd = (n: number) => 'US$' + n.toLocaleString('de-DE');

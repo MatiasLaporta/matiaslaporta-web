@@ -2,10 +2,10 @@
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { sections, clp, usd } from '../data/planes';
+import { sections, clp, usd, periodOf, isCounter } from '../data/planes';
 
 const card =
-  'group relative rounded-2xl border border-tertiary bg-primary/80 backdrop-blur transition-all duration-200 hover:border-accent/70 data-[selected=true]:border-secondary data-[selected=true]:shadow-[0_0_30px_-8px_rgba(243,205,116,0.45)]';
+  'group relative rounded-2xl border border-tertiary bg-primary/80 backdrop-blur transition-all duration-200 hover:border-accent/70 data-[selected=true]:border-secondary data-[selected=true]:shadow-[0_0_30px_-8px_rgba(243,205,116,0.45)] data-[blocked=true]:opacity-60 data-[blocked=true]:hover:border-tertiary';
 
 const check =
   'flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full border border-tertiary text-transparent transition-all duration-200 group-data-[selected=true]:scale-110 group-data-[selected=true]:border-accent group-data-[selected=true]:bg-accent group-data-[selected=true]:text-dark';
@@ -34,13 +34,11 @@ const hint = { single: 'Elige 1', multi: 'Suma los que necesites', counter: 'Eli
 >
   <Header />
 
-  <main class="bg-dark text-background">
+  <main class="text-background">
+    <canvas id="planes-canvas" class="pointer-events-none fixed inset-0 -z-10 h-full w-full opacity-50" aria-hidden="true"></canvas>
+
     <!-- Hero compacto -->
     <section class="mx-auto max-w-7xl px-4 pb-6 pt-10 sm:px-6 md:pt-14 lg:px-8">
-      <p class="inline-flex items-center gap-2 rounded-full border border-secondary/40 bg-secondary/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-secondary">
-        <span class="h-1.5 w-1.5 rounded-full bg-secondary shadow-[0_0_8px_#f3cd74]"></span>
-        Emprendedores y pymes en Chile
-      </p>
       <h1 class="mt-4 max-w-3xl font-display text-3xl font-bold leading-tight sm:text-4xl lg:text-5xl">
         Digitaliza y haz crecer tu negocio,
         <span class="text-secondary [text-shadow:_0_0_20px_rgba(243,205,116,0.45)]">sin letra chica</span>
@@ -51,18 +49,26 @@ const hint = { single: 'Elige 1', multi: 'Suma los que necesites', counter: 'Eli
 
       <ul class="mt-5 flex flex-col gap-2 text-sm sm:flex-row sm:flex-wrap">
         <li class="rounded-xl border border-tertiary bg-primary px-4 py-2">
-          Todos los precios en <strong class="text-secondary">CLP netos</strong> (+ IVA)
+          Todos los precios en <strong class="text-secondary">CLP brutos</strong>
+        </li>
+        <li class="rounded-xl border border-tertiary bg-primary px-4 py-2">
+          Se realiza <strong class="text-secondary">boleta de honorarios</strong>
         </li>
         <li class="rounded-xl border border-tertiary bg-primary px-4 py-2">
           La pauta publicitaria se paga <strong class="text-accent">directo a cada plataforma</strong>
         </li>
       </ul>
 
-      <nav aria-label="Categorías" class="mt-6 flex gap-2 overflow-x-auto pb-1">
-        {sections.map((s) => (
-          <a href={`#${s.id}`} class="whitespace-nowrap rounded-full border border-tertiary px-4 py-2 text-sm font-medium text-background/90 transition hover:border-accent hover:text-accent">
+      <nav aria-label="Filtrar servicios" class="mt-6 flex gap-2 overflow-x-auto pb-1">
+        {[{ id: 'all', label: 'Todos los Servicios' }, ...sections].map((s) => (
+          <button
+            type="button"
+            data-filter={s.id}
+            aria-pressed={s.id === 'all' ? 'true' : 'false'}
+            class="whitespace-nowrap rounded-full border border-tertiary px-4 py-2 text-sm font-medium text-background/90 transition hover:border-accent hover:text-accent aria-pressed:border-secondary aria-pressed:bg-secondary aria-pressed:text-dark aria-pressed:hover:text-dark"
+          >
             {s.label}
-          </a>
+          </button>
         ))}
       </nav>
     </section>
@@ -95,14 +101,14 @@ const hint = { single: 'Elige 1', multi: 'Suma los que necesites', counter: 'Eli
                 <div class:list={gridCols(group)}>
                   {group.items.map((item) => (
                     <article class:list={[card, 'flex flex-col']} data-card={item.id} data-selected="false">
-                      {group.mode === 'counter' ? (
+                      {isCounter(item, group) ? (
                         <div class="flex flex-1 flex-col p-4">
                           <h4 class="font-semibold">{item.name}</h4>
                           {item.desc && <p class="mt-1 text-sm text-background/70">{item.desc}</p>}
                           <div class="mt-auto flex flex-wrap items-end justify-between gap-3 pt-4">
                             <p>
                               <span class="block font-display text-2xl font-bold text-secondary">{clp(item.price)}</span>
-                              <span class="text-xs text-background/60">Pago único</span>
+                              <span class="text-xs text-background/60">{item.unitLabel ?? 'Pago único'}</span>
                             </p>
                             <div class="flex items-center gap-2">
                               <button type="button" class={stepper} data-dec={item.id} aria-label={`Quitar ${item.name}`} disabled>−</button>
@@ -113,7 +119,7 @@ const hint = { single: 'Elige 1', multi: 'Suma los que necesites', counter: 'Eli
                         </div>
                       ) : (
                         <>
-                          <button type="button" class="flex flex-1 flex-col rounded-2xl p-4 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent active:scale-[0.98]" data-select={item.id} aria-pressed="false">
+                          <button type="button" class="flex flex-1 flex-col rounded-2xl p-4 text-left disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent active:scale-[0.98]" data-select={item.id} aria-pressed="false">
                             <span class="flex w-full items-start justify-between gap-3">
                               <span class="font-semibold">{item.name}</span>
                               <span class={check} aria-hidden="true">
@@ -123,10 +129,13 @@ const hint = { single: 'Elige 1', multi: 'Suma los que necesites', counter: 'Eli
                             {item.desc && <span class="mt-1 text-sm text-background/70">{item.desc}</span>}
                             <span class="mt-auto block pt-4">
                               <span class="font-display text-2xl font-bold text-secondary" data-price={item.id}>{clp(item.price)}</span>
-                              <span class="ml-1 text-xs text-background/60" data-period={item.id}>{group.period === 'mensual' ? '/mes' : 'pago único'}</span>
+                              <span class="ml-1 text-xs text-background/60" data-period={item.id}>{periodOf(item, group) === 'mensual' ? '/mes' : 'pago único'}</span>
                             </span>
                             {item.pauta && (
                               <span class="mt-1 block text-xs text-background/60">Pauta mín. recomendada: {usd(item.pauta)}</span>
+                            )}
+                            {item.conflicts && (
+                              <span class="mt-2 block text-xs font-semibold text-accent" data-conflict={item.id} hidden></span>
                             )}
                           </button>
 
@@ -136,7 +145,7 @@ const hint = { single: 'Elige 1', multi: 'Suma los que necesites', counter: 'Eli
                                 {(['mensual', 'anual'] as const).map((b) => (
                                   <button
                                     type="button"
-                                    class="rounded-full py-2 text-xs font-semibold capitalize text-background/70 transition aria-pressed:bg-accent aria-pressed:text-dark"
+                                    class="rounded-full py-2 text-xs font-semibold capitalize text-background/70 transition aria-pressed:bg-accent aria-pressed:text-dark disabled:cursor-not-allowed"
                                     data-billing={b}
                                     data-for={item.id}
                                     aria-pressed={b === 'mensual' ? 'true' : 'false'}
@@ -156,9 +165,6 @@ const hint = { single: 'Elige 1', multi: 'Suma los que necesites', counter: 'Eli
                     </article>
                   ))}
                 </div>
-                {group.packDiscount && (
-                  <p class="mt-3 rounded-xl border border-tertiary px-4 py-2 text-sm text-background/80 data-[active=true]:border-accent data-[active=true]:bg-accent/10 data-[active=true]:font-semibold data-[active=true]:text-accent" data-pack={group.id} data-active="false"></p>
-                )}
               </div>
             ))}
           </section>
@@ -174,7 +180,7 @@ const hint = { single: 'Elige 1', multi: 'Suma los que necesites', counter: 'Eli
       >
         <button id="resumen-toggle" type="button" class="flex w-full items-center justify-between gap-3 px-4 py-3 text-left lg:hidden" aria-expanded="false" aria-controls="resumen-body">
           <span>
-            <span class="block text-xs text-background/60">Tu presupuesto (neto)</span>
+            <span class="block text-xs text-background/60">Tu presupuesto</span>
             <span class="font-display text-xl font-bold text-secondary"><span data-total="mensual">$0</span><span class="text-sm font-medium"> /mes</span></span>
             <span id="bar-extra" class="block text-xs text-background/75 [&[hidden]]:hidden" hidden></span>
           </span>
@@ -194,14 +200,17 @@ const hint = { single: 'Elige 1', multi: 'Suma los que necesites', counter: 'Eli
               <h3 class="text-xs font-semibold uppercase tracking-wider text-accent">1. Inversión mensual</h3>
               <ul class="mt-2 space-y-1" data-list="mensual"></ul>
               <p class="mt-2 text-sm text-background/50" data-empty="mensual">Sin servicios mensuales.</p>
-              <p class="mt-2 flex items-center justify-between gap-2 rounded-lg border border-accent/50 bg-accent/10 px-3 py-2 text-xs font-semibold text-accent [&[hidden]]:hidden" data-block="descuento" hidden>
-                <span data-label="descuento">Descuento Pack Inteligencia (-15%)</span>
-                <span data-total="descuento" class="tabular-nums">-$0</span>
-              </p>
               <p class="mt-3 flex flex-wrap items-baseline justify-between gap-2 border-t border-tertiary pt-3">
                 <span class="text-sm">Subtotal mensualidad</span>
                 <span class="font-display text-xl font-bold text-secondary"><span data-total="mensual">$0</span> <span class="text-xs font-medium">CLP / mes</span></span>
               </p>
+            </section>
+
+            <!-- Pauta: solo si hay campañas -->
+            <section data-block="pauta" hidden class="rounded-xl border border-dashed border-tertiary p-3">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-background/70">Pauta publicitaria (aparte)</h3>
+              <p class="mt-1 text-sm">Mínimo recomendado: <strong class="text-accent"><span data-total="pauta">US$0</span> / mes</strong></p>
+              <p class="mt-1 text-xs text-background/60">Se paga directo a cada plataforma. No está incluida en los totales.</p>
             </section>
 
             <!-- Bloque 2 -->
@@ -228,18 +237,12 @@ const hint = { single: 'Elige 1', multi: 'Suma los que necesites', counter: 'Eli
               </p>
             </section>
 
-            <!-- Pauta: solo si hay campañas -->
-            <section data-block="pauta" hidden class="rounded-xl border border-dashed border-tertiary p-3">
-              <h3 class="text-xs font-semibold uppercase tracking-wider text-background/70">Pauta publicitaria (aparte)</h3>
-              <p class="mt-1 text-sm">Mínimo recomendado: <strong class="text-accent"><span data-total="pauta">US$0</span> / mes</strong></p>
-              <p class="mt-1 text-xs text-background/60">Se paga directo a cada plataforma. No está incluida en los totales.</p>
-            </section>
           </div>
 
           <div class="space-y-2 border-t border-tertiary p-4">
             <p class="flex items-baseline justify-between gap-2">
               <span class="text-sm">Primer pago estimado</span>
-              <span class="font-display text-lg font-bold"><span data-total="inicial">$0</span> <span class="text-xs font-medium">+ IVA</span></span>
+              <span class="font-display text-lg font-bold"><span data-total="inicial">$0</span></span>
             </p>
             <a id="cta-whatsapp" href="https://wa.me/56983306813" target="_blank" rel="noopener noreferrer" class="flex w-full items-center justify-center rounded-full bg-secondary px-5 py-3 text-sm font-semibold text-dark transition hover:-translate-y-0.5 hover:shadow-glow">
               Enviar mi cotización por WhatsApp
@@ -266,7 +269,7 @@ const hint = { single: 'Elige 1', multi: 'Suma los que necesites', counter: 'Eli
 </Layout>
 
 <script>
-  import { sections, clp, usd, type Item, type Group } from '../data/planes';
+  import { sections, clp, usd, periodOf, isCounter, type Item, type Group } from '../data/planes';
 
   type Bucket = 'mensual' | 'unico' | 'anual';
 
@@ -303,7 +306,14 @@ const hint = { single: 'Elige 1', multi: 'Suma los que necesites', counter: 'Eli
       for (const [id, qty] of data.q ?? []) {
         const entry = catalog.get(id);
         if (!entry || !Number.isInteger(qty) || qty < 1 || qty > 20) continue;
-        quantities.set(id, entry.group.mode === 'counter' ? qty : 1);
+        quantities.set(id, isCounter(entry.item, entry.group) ? qty : 1);
+      }
+      // Si el guardado trae ítems incompatibles entre sí, se conserva el primero del catálogo
+      const kept = new Set<string>();
+      for (const { item } of catalog.values()) {
+        if (!quantities.has(item.id)) continue;
+        if (item.conflicts?.some((c) => kept.has(c))) quantities.delete(item.id);
+        else kept.add(item.id);
       }
       for (const id of data.a ?? []) if (catalog.get(id)?.item.yearly && quantities.has(id)) annual.add(id);
     } catch {}
@@ -315,7 +325,7 @@ const hint = { single: 'Elige 1', multi: 'Suma los que necesites', counter: 'Eli
       .filter(({ item }) => quantities.has(item.id))
       .map(({ item, group, label }) => {
         const qty = quantities.get(item.id)!;
-        const bucket: Bucket = annual.has(item.id) ? 'anual' : group.period;
+        const bucket: Bucket = annual.has(item.id) ? 'anual' : periodOf(item, group);
         const unit = bucket === 'anual' ? item.yearly! : item.price;
         return { item, group, bucket, qty, label: qty > 1 ? `${qty}× ${label}` : label, amount: unit * qty };
       });
@@ -323,22 +333,10 @@ const hint = { single: 'Elige 1', multi: 'Suma los que necesites', counter: 'Eli
 
   function totals(rows: ReturnType<typeof lines>) {
     const sum = (b: Bucket) => rows.filter((r) => r.bucket === b).reduce((a, r) => a + r.amount, 0);
-    // Descuento por pack: 2+ módulos mensuales del mismo grupo con `packDiscount`
-    let descuento = 0;
-    let descuentoPct = 0;
-    new Set(rows.map((r) => r.group)).forEach((g) => {
-      if (!g.packDiscount) return;
-      const own = rows.filter((r) => r.group === g && r.bucket === 'mensual');
-      if (own.length < g.packDiscount.min) return;
-      descuento += Math.round((own.reduce((a, r) => a + r.amount, 0) * g.packDiscount.pct) / 100);
-      descuentoPct = g.packDiscount.pct;
-    });
-    const mensual = sum('mensual') - descuento;
+    const mensual = sum('mensual');
     const unico = sum('unico');
     const anual = sum('anual');
     return {
-      descuento,
-      descuentoPct,
       mensual,
       unico,
       anual,
@@ -359,10 +357,10 @@ const hint = { single: 'Elige 1', multi: 'Suma los que necesites', counter: 'Eli
     };
     return (
       'Hola Matías, armé este presupuesto en tu web:' +
-      block('Inversión mensual', 'mensual', `${clp(t.mensual)} /mes`, t.descuento ? `\nDescuento Pack Inteligencia (-${t.descuentoPct}%): -${clp(t.descuento)}` : '') +
+      block('Inversión mensual', 'mensual', `${clp(t.mensual)} /mes`) +
       block('Cobro anual', 'anual', `${clp(t.anual)} /año`, t.ahorro ? `\nAhorras ${clp(t.ahorro)} (2 meses gratis)` : '') +
       block('Total pago único', 'unico', clp(t.unico)) +
-      `\n\nPrimer pago estimado: ${clp(t.inicial)} + IVA` +
+      `\n\nPrimer pago estimado: ${clp(t.inicial)}` +
       (t.pauta ? `\nPauta mínima recomendada (aparte): ${usd(t.pauta)} /mes` : '')
     );
   }
@@ -377,13 +375,23 @@ const hint = { single: 'Elige 1', multi: 'Suma los que necesites', counter: 'Eli
 
     catalog.forEach(({ item, group }) => {
       const qty = quantities.get(item.id) ?? 0;
+      const blocked = isBlocked(item.id);
       $(`[data-card="${item.id}"]`).dataset.selected = String(qty > 0);
-      if (group.mode === 'counter') {
+      $(`[data-card="${item.id}"]`).dataset.blocked = String(blocked);
+      if (isCounter(item, group)) {
         $(`[data-qty="${item.id}"]`).textContent = String(qty);
         $<HTMLButtonElement>(`[data-dec="${item.id}"]`).disabled = qty === 0;
         return;
       }
       $(`[data-select="${item.id}"]`).setAttribute('aria-pressed', String(qty > 0));
+      $<HTMLButtonElement>(`[data-select="${item.id}"]`).disabled = blocked;
+      $$(`[data-for="${item.id}"]`).forEach((b) => ((b as HTMLButtonElement).disabled = blocked));
+      const note = document.querySelector<HTMLElement>(`[data-conflict="${item.id}"]`);
+      if (note) {
+        const by = item.conflicts?.find((c) => quantities.has(c));
+        note.hidden = !by;
+        note.textContent = by ? `No compatible con «${catalog.get(by)!.item.name}»` : '';
+      }
       if (item.yearly) {
         const isAnnual = annual.has(item.id);
         $(`[data-price="${item.id}"]`).textContent = clp(isAnnual ? item.yearly : item.price);
@@ -423,25 +431,6 @@ const hint = { single: 'Elige 1', multi: 'Suma los que necesites', counter: 'Eli
     (['mensual', 'unico', 'anual', 'inicial', 'ahorro'] as const).forEach((k) =>
       $$(`[data-total="${k}"]`).forEach((el) => (el.textContent = clp(t[k]))),
     );
-    $('[data-block="descuento"]').hidden = t.descuento === 0;
-    $('[data-total="descuento"]').textContent = '-' + clp(t.descuento);
-    $('[data-label="descuento"]').textContent = `Descuento Pack Inteligencia (-${t.descuentoPct}%)`;
-
-    // Mensaje de apoyo bajo cada grupo con descuento por pack
-    sections.forEach((s) =>
-      s.groups.forEach((g) => {
-        if (!g.packDiscount) return;
-        const el = document.querySelector<HTMLElement>(`[data-pack="${g.id}"]`)!;
-        const n = rows.filter((r) => r.group === g && r.bucket === 'mensual').length;
-        const active = n >= g.packDiscount.min;
-        el.dataset.active = String(active);
-        el.textContent = active
-          ? `Descuento pack activo: ${g.packDiscount.pct}% menos (-${clp(t.descuento)}/mes)`
-          : n === 0
-            ? `Elige ${g.packDiscount.min} o más categorías y ahorras ${g.packDiscount.pct}%.`
-            : `Suma ${g.packDiscount.min - n} categoría más y ahorras ${g.packDiscount.pct}%.`;
-      }),
-    );
     $('[data-total="pauta"]').textContent = usd(t.pauta);
     $('[data-block="anual"]').hidden = t.anual === 0;
     $('[data-block="pauta"]').hidden = t.pauta === 0;
@@ -454,6 +443,8 @@ const hint = { single: 'Elige 1', multi: 'Suma los que necesites', counter: 'Eli
     save();
     $('#anuncio').textContent = `Mensualidad ${clp(t.mensual)}, pago único ${clp(t.unico)}, anual ${clp(t.anual)}`;
   }
+
+  const isBlocked = (id: string) => !!catalog.get(id)?.item.conflicts?.some((c) => quantities.has(c));
 
   function toggle(id: string) {
     if (quantities.has(id)) {
@@ -469,19 +460,29 @@ const hint = { single: 'Elige 1', multi: 'Suma los que necesites', counter: 'Eli
     const btn = (e.target as Element).closest<HTMLButtonElement>('button');
     if (!btn) return;
     const { select, inc, dec, billing } = btn.dataset;
-    if (select) toggle(select);
+    if (select && !isBlocked(select)) toggle(select);
     if (inc) quantities.set(inc, Math.min((quantities.get(inc) ?? 0) + 1, 20));
     if (dec) {
       const next = (quantities.get(dec) ?? 0) - 1;
       next > 0 ? quantities.set(dec, next) : quantities.delete(dec);
     }
-    if (billing) {
+    if (billing && !isBlocked(btn.dataset.for!)) {
       const id = btn.dataset.for!;
       billing === 'anual' ? annual.add(id) : annual.delete(id);
       quantities.set(id, 1); // elegir la forma de cobro también agrega el servicio
     }
     render();
   });
+
+  // Filtros por categoría (los ítems ocultos siguen contando en el resumen)
+  const filters = $$('[data-filter]');
+  filters.forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const f = btn.dataset.filter!;
+      filters.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      $$('#catalogo > section').forEach((sec) => (sec.hidden = f !== 'all' && sec.id !== f));
+    }),
+  );
 
   // Mobile: abrir / cerrar el detalle
   const panel = $('#resumen');
@@ -522,6 +523,83 @@ const hint = { single: 'Elige 1', multi: 'Suma los que necesites', counter: 'Eli
     setTimeout(() => (btn.textContent = 'Copiar resumen'), 2000);
   });
 
+  // Fondo animado de nodos (mismo estilo que la web principal, pero pocos para no tapar el contenido)
+  const canvas = document.getElementById('planes-canvas') as HTMLCanvasElement | null;
+  if (canvas && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const ctx = canvas.getContext('2d')!;
+    type Node = { x: number; y: number; vx: number; vy: number; r: number };
+    let nodes: Node[] = [];
+    const mouse = { x: null as number | null, y: 0 };
+
+    const resize = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const count = Math.round(Math.min(26, Math.max(12, (canvas.width * canvas.height) / 60000)));
+      while (nodes.length > count) nodes.pop();
+      while (nodes.length < count) {
+        nodes.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          vx: (Math.random() - 0.5) * 1.2,
+          vy: (Math.random() - 0.5) * 1.2,
+          r: Math.random() * 2 + 1,
+        });
+      }
+    };
+    window.addEventListener('resize', resize);
+    window.addEventListener('mousemove', (e) => ((mouse.x = e.clientX), (mouse.y = e.clientY)));
+    document.addEventListener('mouseleave', () => (mouse.x = null));
+    resize();
+
+    const LINK = 170;
+    const animate = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const n of nodes) {
+        n.x += n.vx;
+        n.y += n.vy;
+        if (n.x < 0 || n.x > canvas.width) n.vx *= -1;
+        if (n.y < 0 || n.y > canvas.height) n.vy *= -1;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+        ctx.fillStyle = '#00E5FF';
+        ctx.fill();
+      }
+      for (let i = 0; i < nodes.length; i++) {
+        if (mouse.x !== null) {
+          const d = Math.hypot(nodes[i].x - mouse.x, nodes[i].y - mouse.y);
+          if (d < 180) {
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(0, 229, 255,${0.5 * (1 - d / 180)})`;
+            ctx.lineWidth = 1.5;
+            ctx.moveTo(nodes[i].x, nodes[i].y);
+            ctx.lineTo(mouse.x, mouse.y);
+            ctx.stroke();
+          }
+        }
+        for (let j = i + 1; j < nodes.length; j++) {
+          const d = Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y);
+          if (d < LINK) {
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(0, 229, 255,${0.2 * (1 - d / LINK)})`;
+            ctx.lineWidth = 1;
+            ctx.moveTo(nodes[i].x, nodes[i].y);
+            ctx.lineTo(nodes[j].x, nodes[j].y);
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(animate);
+    };
+    animate();
+  }
+
   restore();
   render();
 </script>
+
+<style is:global>
+  /* /planes es oscura: el fondo va en el body (el canvas de nodos queda justo encima) */
+  body.bg-background {
+    background-color: #1c2143;
+  }
+</style>
