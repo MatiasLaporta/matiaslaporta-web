@@ -41,7 +41,7 @@ The animated particle network draws nodes in hard-coded `#00E5FF` (brighter than
 
 ## High-level architecture
 
-Two pages, both wrapping `src/layouts/Layout.astro` and setting their own `<title>`/`description` (these OVERRIDE the defaults in `Layout.astro` — change page copy in the page, not the layout):
+Several pages, each wrapping `src/layouts/Layout.astro` and setting their own `<title>`/`description` (these OVERRIDE the defaults in `Layout.astro` — change page copy in the page, not the layout):
 
 - **`src/pages/index.astro`** — the main landing. Assembles the component stack in this order:
 
@@ -50,6 +50,10 @@ Two pages, both wrapping `src/layouts/Layout.astro` and setting their own `<titl
   ```
 
 - **`src/pages/tarjeta.astro`** — the `/tarjeta` digital business card (see its own section below). It does NOT use the component stack; it builds everything inline.
+- **`src/pages/tarjeta-hapee.astro`** — `/tarjeta-hapee`, the same card pattern for the Hapee brand (own dark red-orange palette, own phone/email/web). Edits to the card pattern usually need to be mirrored in both files.
+- **`src/pages/planes.astro`** + **`src/data/planes.ts`** — `/planes`, the pricing calculator (see its own section below).
+- **`src/pages/hogar.astro`** — `/hogar`, a personal room/furniture floor-plan tool. `noindex`, light theme, state kept only in the browser. Unrelated to the brand pages.
+- **`public/entrecanchas/`** — `/entrecanchas/` is a **pre-built static app committed as plain files**. Its source is a separate repo (`MatiasLaporta/entrecanchas`, local copy `c:\Claude Code\ML - Proyectos\Entre Canchas\app`). Never hand-edit these files: change the source, `npm run build` there, then run `node scripts/publicar-entrecanchas.mjs` here (it rewrites root paths to `/entrecanchas/`) and commit. The financial panel is at `/entrecanchas/entrecanchas/` (PIN `9999`).
 
 ### Section backgrounds
 
@@ -67,9 +71,9 @@ When you change a section's background, flip every text/border color inside it �
 
 All respect `prefers-reduced-motion`.
 
-### Particle network (4 copies, duplicated on purpose)
+### Particle network (4 copies, duplicated on purpose; `/planes` has a 5th variant)
 
-Hero, Services, CTA and the `/tarjeta` page each have their own `<canvas>` (`#network-canvas`, `#services-canvas`, `#cta-canvas`, `#tarjeta-canvas`) and a near-identical self-contained vanilla-JS `<script>` that draws ~70 `#00E5FF` nodes via `requestAnimationFrame`, linking nearby nodes and nodes near the cursor. Pattern per section: canvas is `absolute inset-0 z-0`, the section/`<main>` is `relative overflow-hidden`, and content sits in a sibling with `relative z-10`. Mouse coords come from `canvas.parentElement`, not `window`. The scripts are copy-pasted (one per component/page) intentionally — Astro module-scopes each `<script>`, so identical variable names don't collide. (Perf note: that's a separate rAF loop per visible page; if a page ever lags, pause off-screen canvases.) **If you change the node behavior, change every copy.**
+Hero, Services, CTA and the `/tarjeta` page each have their own `<canvas>` (`#network-canvas`, `#services-canvas`, `#cta-canvas`, `#tarjeta-canvas`) and a near-identical self-contained vanilla-JS `<script>` that draws ~70 `#00E5FF` nodes via `requestAnimationFrame`, linking nearby nodes and nodes near the cursor. Pattern per section: canvas is `absolute inset-0 z-0`, the section/`<main>` is `relative overflow-hidden`, and content sits in a sibling with `relative z-10`. Mouse coords come from `canvas.parentElement`, not `window`. The scripts are copy-pasted (one per component/page) intentionally — Astro module-scopes each `<script>`, so identical variable names don't collide. (Perf note: that's a separate rAF loop per visible page; if a page ever lags, pause off-screen canvases.) **If you change the node behavior, change every copy.** The `/planes` variant is deliberately different: a `fixed inset-0 -z-10` viewport canvas with only 12–26 nodes (so the catalog stays readable), mouse tracked on `window`, and the page's dark background set on `body` via a page-level `<style is:global>` so the negative-z canvas shows through (don't put `bg-dark` on `<main>`).
 
 ### Buttons (`global.css` `@layer components`)
 
@@ -81,7 +85,7 @@ Every CTA button (Header desktop + mobile, Hero, the 3 Services cards, CTA secti
 
 ### Header
 
-`Header.astro` has one `<script>` doing two things: the scroll color toggle (`.scrolled`) and the mobile hamburger menu (`#menu-toggle` toggles `#mobile-menu`, swaps open/close icons, updates `aria-expanded`). Desktop nav + CTA are `hidden md:*`; the hamburger + dropdown are `md:hidden`, and the dropdown holds the nav links plus the "Agendar Reunión" button.
+Header/Footer anchors (`#servicios`, `#top`) are rewritten to `/#…` / `/` when `Astro.url.pathname !== '/'`, so the shared components work on subpages too. `Header.astro` has one `<script>` doing two things: the scroll color toggle (`.scrolled`) and the mobile hamburger menu (`#menu-toggle` toggles `#mobile-menu`, swaps open/close icons, updates `aria-expanded`). Desktop nav + CTA are `hidden md:*`; the hamburger + dropdown are `md:hidden`, and the dropdown holds the nav links plus the "Agendar Reunión" button.
 
 ### Comparison: dual layout
 
@@ -104,6 +108,16 @@ Every CTA button (Header desktop + mobile, Hero, the 3 Services cards, CTA secti
 - **Different booking URL:** this page uses `https://calendar.app.google/wK6AkvtZDWwxCNMy5` — NOT the landing's `2yt17PjZkAg5CcDE9`. They are independent; don't sync them.
 - **"Guardar Contacto"** builds a vCard 3.0 string client-side (name, phone, email, web only) and downloads it as a Blob (`Matias-Laporta.vcf`) — no library, no file on disk.
 - Lives at `matiaslaporta.com/tarjeta` (same Pages deploy as the landing — there is no separate subdomain).
+
+### Pricing calculator (`/planes`)
+
+- **`src/data/planes.ts` is the single source of truth** for the catalog: `sections → groups → items`, plus `clp()`/`usd()` formatters and the `periodOf()`/`isCounter()` helpers. `planes.astro` imports it twice — in the frontmatter to render the HTML, and in its client `<script>` to run the calculator — so change prices/copy only in the data file. Prices are CLP **bruto** (the page says so and mentions "boleta de honorarios"; there is no "+ IVA" anywhere).
+- Group `mode`: `single` (max 1 per group; clicking another replaces it, clicking the selected one clears it), `multi` (free toggles), `counter` (+/− quantity, max 20). An item can override its group with `period` (`mensual`/`unico`) and `counter`, and shows `unitLabel` under a counter's price. Items with `yearly` get a Mensual/Anual switch (the "2 months free" saving is derived: `price*12 - yearly`). `pauta` (USD) is the recommended ad budget — summed separately, never included in CLP totals. `bare`/`prefix` control how an item is named in the summary.
+- **`conflicts: [ids]`** makes a card disabled (opacity + "No compatible con «…»") while any listed item is selected; declare it on BOTH sides of a pair. Current rules: Hosting ⟂ Mantención Web ⟂ Mantención Ecommerce; Landing/Corporativo ⟂ Mantención Ecommerce; Ecommerce ⟂ Hosting/Mantención Web. Disabled ≠ replaced, so users must clear the blocker first.
+- State is `quantities` (id → qty) + `annual` (ids billed yearly), persisted to `localStorage` key `planes-v1` (restore drops unknown ids and conflicting pairs). Each `render()` rebuilds the summary, the WhatsApp link (`wa.me/56983306813?text=…`) and the copy-to-clipboard text; both use `summaryText()` with the fixed order **Inversión mensual → Cobro anual → Total pago único**.
+- Summary buckets: Mensual (+ pauta box right under it), Pago único, Planes anuales (shown only when present). One `<aside id="resumen">` is both the sticky desktop column and the mobile bottom bar/drawer (`data-open`); don't duplicate it. Category chips are filters (`data-filter`, hide `#catalogo > section`); hidden sections still count in the totals.
+- Don't use `.reveal` here (tall elements never reach the IntersectionObserver threshold) and avoid `overflow-hidden` on ancestors of the aside — it breaks `position: sticky` (use `overflow-clip` if ever needed).
+- GA4: `click_cta_planes` with `nombre_boton` ∈ `whatsapp`, `agendar_reunion`, `copiar_resumen`. The booking link here is the landing's `2yt17PjZkAg5CcDE9`.
 
 ### Section skeleton & accent pattern
 
@@ -130,6 +144,7 @@ Accent words use the inline "tech glow": `text-secondary [text-shadow:_0_0_20px_
 
 ## Environment
 
-- Project root `d:\ML` (Windows / PowerShell). PowerShell here-strings for `git commit -m` are fragile here — prefer single-line `-m` messages.
+- Windows / PowerShell; the working copy is `c:\Claude Code\ML`. PowerShell here-strings for `git commit -m` are fragile here — prefer single-line `-m` messages.
 - Astro pinned `^5.1.0`; ignore the "Astro 6.x available" dev notice unless explicitly migrating.
+- Deploys can take anywhere from ~30 s to 7+ min; after `git push`, wait for the run (`gh run list --commit <sha>`, then `gh run watch`) before telling the owner it is live, and verify with `curl` on the live URL.
 - The owner is non-technical — when giving terminal steps, state exactly WHERE to run them (e.g. "the PowerShell terminal in VSCode").
