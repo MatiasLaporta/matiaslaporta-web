@@ -1,0 +1,1 @@
+import{At as e,B as t,P as n,m as r,r as i,t as a,x as o}from"./ui.Bp0VRr8c.js";i({auth:`none`,render:()=>{a(`#totem-qr`).innerHTML=r(o),a(`#t-balls`).textContent=e(t().balls),a(`#t-pts`).textContent=`+${n().club.rules.reciclaje} pts`}});
